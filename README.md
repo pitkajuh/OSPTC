@@ -71,7 +71,7 @@ tar -zxvf photoat-version.VIII.1.tar.gz -C cross-sections --strip-components=1
 Run the simulation
 
 ``` bash
-./osptc
+./osptc run
 ```
 
 Note that at the moment the only way to change the geometry is to edit the source code.
