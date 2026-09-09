@@ -2,6 +2,7 @@ module material_type
   use random
   use interpolate
   use tape_type
+  use constants, only: meters_per_centimeter
   implicit none
 
   type, abstract :: material
@@ -62,8 +63,7 @@ contains
   function get_mu_value(this, energy) result(mu_value)
     class(material), intent(in) :: this
     real(kind(1.d0)) :: energy, mu_value
-    ! mu values are tabulated as function of MeV
-    mu_value=linear_interpolation(this%mu, energy*1E-6_8, this%n, 1, 2)
+    mu_value=linear_interpolation(this%mu, energy, this%n, 1, 2)
   end function get_mu_value
 
   subroutine clear_material(this)
@@ -85,6 +85,21 @@ contains
     end do
 
   end subroutine get_ionization_energies
+
+  subroutine process_mu_values(this)
+    class(material), intent(inout) :: this
+    integer :: i
+    real(kind(1.d0)) :: new_value1, new_value2, new_energy
+    do i=1, this%n
+       ! Change from MeV to eV
+       new_energy=this%mu(1, i)*1E6_8
+       new_value1=meters_per_centimeter/(this%mu(2, i)*this%density)
+       new_value2=meters_per_centimeter/(this%mu(3, i)*this%density)
+       this%mu(1, i)=new_energy
+       this%mu(2, i)=-1*new_value1
+       this%mu(3, i)=-1*new_value2
+    end do
+  end subroutine process_mu_values
 
   subroutine create_steel(this)
     class(steel), intent(inout) :: this
@@ -117,7 +132,7 @@ contains
          8.00000E+00,2.991E-02,2.050E-02,1.00000E+01,2.994E-02,2.108E-02,&
          1.50000E+01,3.092E-02,2.221E-02,2.00000E+01,3.224E-02,2.292E-02],shape=[3, 37])
 
-
+    call process_mu_values(this)
   end subroutine create_steel
 
   subroutine create_iodine(this)
@@ -154,6 +169,7 @@ contains
          6.00000E+06,3.655E-02,2.357E-02,8.00000E+06,3.815E-02,2.553E-02,&
          1.00000E+07,4.002E-02,2.714E-02,1.50000E+07,4.455E-02,2.980E-02,&
          2.00000E+07,4.823E-02,3.101E-02],shape=[3,48])
+    call process_mu_values(this)
   end subroutine create_iodine
 
   subroutine create_sodium(this)
@@ -185,6 +201,7 @@ contains
          5.00000E+06,2.753E-02,1.743E-02,6.00000E+06,2.559E-02,1.675E-02,&
          8.00000E+06,2.319E-02,1.595E-02,1.00000E+07,2.181E-02,1.552E-02,&
          1.50000E+07,2.023E-02,1.508E-02,2.00000E+07,1.970E-02,1.496E-02],shape=[3, 39])
+    call process_mu_values(this)
   end subroutine create_sodium
 
   subroutine create_titanium(this)
@@ -216,6 +233,7 @@ contains
          6.00000E+06,2.868E-02,1.879E-02,8.00000E+06,2.759E-02,1.899E-02,&
          1.00000E+07,2.727E-02,1.933E-02,1.50000E+07,2.762E-02,2.013E-02,&
          2.00000E+07,2.844E-02,2.067E-02],shape=[3,38])
+    call process_mu_values(this)
   end subroutine create_titanium
 
   subroutine create_nitrogen(this)
@@ -247,6 +265,7 @@ contains
          6.00000E+00,2.511E-02,1.639E-02,8.00000E+00,2.209E-02,1.512E-02,&
          1.00000E+01,2.024E-02,1.434E-02,1.50000E+01,1.782E-02,1.332E-02,&
          2.00000E+01,1.673E-02,1.285E-02],shape=[3,36])
+    call process_mu_values(this)
   end subroutine create_nitrogen
 
   subroutine create_hydrogen(this)
@@ -278,6 +297,7 @@ contains
          6.00000E+00,4.498E-02,2.905E-02,8.00000E+00,3.746E-02,2.515E-02,&
          1.00000E+01,3.254E-02,2.247E-02,1.50000E+01,2.539E-02,1.837E-02,&
          2.00000E+01,2.153E-02,1.606E-02],shape=[3,36])
+    call process_mu_values(this)
   end subroutine create_hydrogen
 
   subroutine create_oxygen(this)
@@ -309,5 +329,6 @@ contains
          6.00000E+00,2.552E-02,1.668E-02,8.00000E+00,2.263E-02,1.553E-02,&
          1.00000E+01,2.089E-02,1.483E-02,1.50000E+01,1.866E-02,1.396E-02,&
          2.00000E+01,1.770E-02,1.360E-02],shape=[3,36])
+    call process_mu_values(this)
   end subroutine create_oxygen
 end module material_type
