@@ -71,7 +71,7 @@ program main
         new_time=d//time_start
         call execute_command_line("mkdir -p results/"//new_time)
         allocate(co_60 :: co_60_source)
-        co_60_source%activity=1E4
+        co_60_source%activity=1E3
         time_end=10
         end_clause=.false.
 
@@ -169,15 +169,13 @@ program main
 
         time_end=1
 
-        print *, file_name
         do
            read(k, '(I10)', iostat=io) file_name
-
            if(file_name>time_end) then
               time_end=file_name
            end if
 
-           exit
+           ! exit
            if(is_iostat_end(io)) exit
         end do
         close(k)

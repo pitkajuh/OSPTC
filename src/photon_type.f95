@@ -1,5 +1,5 @@
 module photon_type
-  use constants, only: pi, pi2
+  use constants, only: pi, pi2, meters_per_centimeter
   use coordinate_type
   implicit none
 
@@ -38,7 +38,7 @@ contains
     real(kind(1.d0)), intent(in) :: mu, density
     type(coordinate) :: mfp
     ! this%to=(-1/mu)*this%direction*log(rng(0.0_8, 1.0_8))
-    mfp=this%origin+0.01_8*(-1.0_8/(mu*density))*this%direction*log(rng(0.0_8, 1.0_8))
+    mfp=this%origin+meters_per_centimeter*(-1.0_8/(mu*density))*this%direction*log(rng(0.0_8, 1.0_8))
   end function calculate_mfp
 
   subroutine create_photon(this, energy, origin)

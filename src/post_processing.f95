@@ -24,9 +24,8 @@ contains
     real(kind(1.d0)), allocatable, dimension(:, :, :) :: grid
     integer :: io, ii, grid_x, grid_y, grid_z
     real(kind(1.d0)) :: x, y, z, energy, mass
-    print *, "read file ", file_name
     open(newunit=ii, file=file_name, status="old", action="read")
-    print *, "open file"
+
     x=0
     y=0
     z=0
@@ -39,12 +38,13 @@ contains
        grid_x=coordinate_transform(x, dx, x0)
        grid_y=coordinate_transform(y, dy, y0)
        grid_z=coordinate_transform(z, dz, z0)
-       print *, x, grid_x, coordinate_inverse_transform(grid_x, dx, x0)
+       ! print *, x, grid_x, energy
+       ! print *, grid_x, grid_y, grid_z
        grid(grid_x, grid_y, grid_z)=grid(grid_x, grid_y, grid_z)+energy*elementary_charge/mass
-
-       exit
+       ! print *, grid_x, grid_y, grid_z, grid(grid_x, grid_y, grid_z)
+       ! exit
     end do
-
+    ! print *, grid(50, 50, 50)
     close(ii)
   end subroutine read_file
 
@@ -54,33 +54,43 @@ contains
     real(kind(1.d0)), intent(in) :: x0, x1, y0, y1, z0, z1
     real(kind(1.d0)), allocatable, dimension(:, :, :) :: grid
     character(len=32) :: temporary, file_name
-    integer :: i, x, y, z, n
-    real(kind(1.d0)) :: dx, dy, dz
-    ! grid=create_grid(x0, x1, y0, y1, z0, z1)
-
+    integer :: i, n, j, a, k
+    real(kind(1.d0)) :: dx, dy, dz, x, y, z
     n=1000
     dx=(x1-x0)/n
     dy=(y1-y0)/n
     dz=(z1-z0)/n
 
     allocate(grid(n, n, n))
-    i=1
+    grid=0.0_8
 
-    ! i=1
     do i=1, time_end
-    !    do x=1, 200
-    !       do y=1, 200
-    !          do z=1, 200
-    !          end do
-    !       end do
-    !    end do
        write(temporary, '(I0)') i
        temporary=trim(temporary)
        file_name=trim(directory//temporary)
        call read_file(file_name, i, grid, dx, dy, dz, x0, y0, z0)
-
-    !    exit
+       exit
     end do
+
+    open(newunit=a, file=directory//"result")
+
+    do i=1, n
+       do j=1, n
+          do k=1, n
+             x=coordinate_inverse_transform(i, dx, x0)
+             y=coordinate_inverse_transform(j, dy, y0)
+             z=coordinate_inverse_transform(k, dz, z0)
+             if(grid(i, j, k)>0) then
+                ! print *, i, j, k, x, y, z, grid(i, j, k)*3600
+                write(a, '(F0.7,",",F0.7,",",F0.7,",",G0)') x, y, z, grid(i, j, k)*3600
+             end if
+
+          end do
+       end do
+    end do
+
+    close(a)
+
     deallocate(grid)
   end subroutine post_process_results
 
