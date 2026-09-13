@@ -17,9 +17,8 @@ contains
     s=v*dv-abs(v0)
   end function coordinate_inverse_transform
 
-  subroutine read_file(file_name, id, grid, dx, dy, dz, x0, y0, z0)
+  subroutine read_file(file_name, grid, dx, dy, dz, x0, y0, z0)
     character(*), intent(in) :: file_name
-    integer, intent(in) :: id
     real(kind(1.d0)), intent(in) :: dx, dy, dz, x0, y0, z0
     real(kind(1.d0)), allocatable, dimension(:, :, :) :: grid
     integer :: io, ii, grid_x, grid_y, grid_z
@@ -68,7 +67,7 @@ contains
        write(temporary, '(I0)') i
        temporary=trim(temporary)
        file_name=trim(directory//temporary)
-       call read_file(file_name, i, grid, dx, dy, dz, x0, y0, z0)
+       call read_file(file_name, grid, dx, dy, dz, x0, y0, z0)
        exit
     end do
 

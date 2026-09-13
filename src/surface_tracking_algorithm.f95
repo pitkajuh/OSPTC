@@ -39,7 +39,7 @@ contains
        ph%mfp=calculate_mfp(ph, cell_all(cell_from)%cell_array%cell_material &
             %get_mu_value(ph%energy), cell_all(cell_from)%cell_array% &
             cell_material%density)
-       cell_index=cell_search(cell_all, size(cell_all), ph%mfp, ph%energy)
+       cell_index=cell_search(cell_all, size(cell_all), ph%mfp)
 
        if(cell_index==0) then
           ! Photon left the geometry without reacting.
