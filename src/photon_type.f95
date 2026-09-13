@@ -8,7 +8,6 @@ module photon_type
      real(kind(1.d0)) :: energy
      type(coordinate) :: direction
      type(coordinate) :: origin
-     ! type(coordinate) :: to
      type(coordinate) :: mfp
      type(photon), pointer :: next_photon => null()
      type(photon), pointer :: previous_photon => null()
@@ -37,7 +36,6 @@ contains
     type(photon), intent(inout) :: this
     real(kind(1.d0)), intent(in) :: mu, density
     type(coordinate) :: mfp
-    ! mfp=this%origin+meters_per_centimeter*(-1.0_8/(mu*density))*this%direction*log(rng(0.0_8, 1.0_8))
     mfp=this%origin+mu*this%direction*log(rng(0.0_8, 1.0_8))
   end function calculate_mfp
 
