@@ -133,7 +133,7 @@ contains
     class(MF27), intent(inout) :: this
     integer, intent(in) :: z
     integer, intent(inout) :: ios, n
-    integer :: MF, MT, value_column_size, i
+    integer :: MF, MT, value_column_size
 
     call this%coherent_factor%read_section_header(z, ios, MF, MT)
     value_column_size=int(this%coherent_factor%header(1, 3))
