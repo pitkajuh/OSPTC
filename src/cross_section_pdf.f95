@@ -37,7 +37,7 @@ contains
     total=total+r
   end subroutine sum_cross_sections
 
-  subroutine select_reaction1(endf, energy, probabilities, reaction_ids)
+  subroutine calculate_probabilities(endf, energy, probabilities, reaction_ids)
     type(tape), intent(in) :: endf
     real(kind(1.d0)), intent(in) :: energy
     real(kind(1.d0)), intent(inout), allocatable :: probabilities(:)
@@ -92,6 +92,7 @@ contains
             endf%mf23%n_ionization)
     end if
 
+    allocate(reaction_ids(2+pair_production_size))
     allocate(ionization_cross_sections(to))
 
     do i=1, to
@@ -106,45 +107,35 @@ contains
 
     do i=1, 2
        probabilities(i)=coherent_and_incoherent(i)/total
+       reaction_ids(i)=scattering_ids(i)
     end do
 
     do i=1, pair_production_size
        probabilities(i+2)=pair_production_cross_sections(i)/total
+       reaction_ids(i+2)=pair_production_ids(i)
     end do
 
     do i=1, to
        probabilities(i+2+pair_production_size)=ionization_cross_sections(i)/total
     end do
 
-    ! do i=1, 2+pair_production_size+to
-    !    print *, "a", probabilities(i)
-    ! end do
-
-  end subroutine select_reaction1
+  end subroutine calculate_probabilities
 
   subroutine create_cross_section_probability(this, endf, energy_min, energy_max)
     type(cross_section_probability), intent(inout) :: this
     type(tape), intent(in) :: endf
     real(kind(1.d0)), intent(in) :: energy_min, energy_max
-    real(kind(1.d0)) :: delta_energy, total
+    real(kind(1.d0)) :: delta_energy
     integer :: n, i
     real(kind(1.d0)), allocatable :: probabilities(:)
     type(probability_distribution), allocatable :: pdf(:)
     delta_energy=1000.0_8
-    total=0.0_8
     n=int((energy_max-energy_min)/delta_energy)
-    ! allocate(this%coherent_scattering%pdf(n, n))
-    ! allocate(this%incoherent_scattering%pdf(n, n))
     allocate(pdf(n))
 
     do i=1, n
-       ! print *, i*delta_energy
        pdf(i)%energy=delta_energy*i
-
-       ! pdf(i)%pdf=probabilities
-
-       ! call select_reaction1(endf, i*delta_energy, probabilities)
-       call select_reaction1(endf, i*delta_energy, pdf(i)%pdf, pdf(i)%reaction_ids)
+       call calculate_probabilities(endf, i*delta_energy, pdf(i)%pdf, pdf(i)%reaction_ids)
     end do
     deallocate(pdf)
   end subroutine create_cross_section_probability
