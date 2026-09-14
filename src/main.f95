@@ -75,45 +75,45 @@ program main
         time_end=10
         end_clause=.false.
 
-        !$omp parallel private(ph, end_clause, current_photon, statistics)
-        !$omp do
-        do second=1, time_end
-           allocate(statistics)
-           statistics%energy=-1.0_8
+        ! !$omp parallel private(ph, end_clause, current_photon, statistics)
+        ! !$omp do
+        ! do second=1, time_end
+        !    allocate(statistics)
+        !    statistics%energy=-1.0_8
 
-           do i=1, co_60_source%activity
-              allocate(ph)
-              call co_60_source%pdf(ph)
-              ph%id=1
-              ph%origin=cell_all(1)%cell_array%random_initial_position()
+        !    do i=1, co_60_source%activity
+        !       allocate(ph)
+        !       call co_60_source%pdf(ph)
+        !       ph%id=1
+        !       ph%origin=cell_all(1)%cell_array%random_initial_position()
 
-              ph%next_photon=>null()
-              current_photon=>ph
+        !       ph%next_photon=>null()
+        !       current_photon=>ph
 
-              do while(associated(current_photon))
-                 end_clause=surface_tracking(cell_all, current_photon, statistics)
+        !       do while(associated(current_photon))
+        !          end_clause=surface_tracking(cell_all, current_photon, statistics)
 
-                 if(end_clause .eqv. .false.) then
-                    cycle
-                 else if(end_clause .eqv. .true.) then
-                    if(associated(current_photon)) then
-                       deallocate(current_photon)
-                    end if
-                    exit
-                 end if
-                 current_photon=>current_photon%next_photon
-              end do
-           end do
+        !          if(end_clause .eqv. .false.) then
+        !             cycle
+        !          else if(end_clause .eqv. .true.) then
+        !             if(associated(current_photon)) then
+        !                deallocate(current_photon)
+        !             end if
+        !             exit
+        !          end if
+        !          current_photon=>current_photon%next_photon
+        !       end do
+        !    end do
 
-           call write_results(statistics, second, new_time)
+        !    call write_results(statistics, second, new_time)
 
-        end do
-        !$omp end do
-        !$omp end parallel
+        ! end do
+        ! !$omp end do
+        ! !$omp end parallel
 
 
-        print *, "SIMULATION END"
-        print *, "ACCUMULATED DOSE", cell_all(1)%cell_array%get_dose(), cell_all(2)%cell_array%get_dose()
+        ! print *, "SIMULATION END"
+        ! print *, "ACCUMULATED DOSE", cell_all(1)%cell_array%get_dose(), cell_all(2)%cell_array%get_dose()
 
 
 
