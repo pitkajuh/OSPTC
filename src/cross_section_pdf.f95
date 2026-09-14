@@ -4,7 +4,8 @@ module cross_section_pdf
 
   type :: probability_distribution
      real(kind(1.d0)) :: energy
-     real(kind(1.d0)), allocatable :: pdf(:, :)
+     real(kind(1.d0)), allocatable :: pdf(:)
+     integer, allocatable :: reaction_ids(:)
    ! contains
    !   ! get value
   end type probability_distribution
@@ -36,10 +37,11 @@ contains
     total=total+r
   end subroutine sum_cross_sections
 
-  subroutine select_reaction1(endf, energy, probabilities)! result(reaction_id)
+  subroutine select_reaction1(endf, energy, probabilities, reaction_ids)
     type(tape), intent(in) :: endf
     real(kind(1.d0)), intent(in) :: energy
     real(kind(1.d0)), intent(inout), allocatable :: probabilities(:)
+    integer, intent(inout), allocatable :: reaction_ids(:)
     real(kind(1.d0)) :: r, total, random_value
     integer, dimension(2) :: scattering_ids
     integer, dimension(2) :: pair_production_ids
@@ -56,16 +58,16 @@ contains
     total=linear_interpolation(endf%mf23%coherent_scattering% &
          records, energy, endf%mf23%coherent_scattering%n, 1, 2)
     coherent_and_incoherent(1)=total
-    ! scattering_ids(1)=502
+    scattering_ids(1)=502
 
     call sum_cross_sections(coherent_and_incoherent, endf%mf23% &
          incoherent_scattering%records, energy, &
          endf%mf23%incoherent_scattering%n, total, 2)
-    ! scattering_ids(2)=504
+    scattering_ids(2)=504
 
     if(energy>=endf%mf23%pair_formation_elec%records(1, 1)) then
        pair_production_size=pair_production_size+1
-       ! pair_production_ids(pair_production_size)=515
+       pair_production_ids(pair_production_size)=515
        r=linear_interpolation(endf%mf23%pair_formation_elec% &
             records, energy, endf%mf23%pair_formation_elec%n, 1, 2)
        total=total+r
@@ -74,7 +76,7 @@ contains
 
     if(energy>=endf%mf23%pair_formation_nuc%records(1, 1)) then
        pair_production_size=pair_production_size+1
-       ! pair_production_ids(pair_production_size)=517
+       pair_production_ids(pair_production_size)=517
        r=linear_interpolation(endf%mf23%pair_formation_nuc% &
             records, energy, endf%mf23%pair_formation_nuc%n, 1, 2)
        total=total+r
@@ -138,15 +140,13 @@ contains
     do i=1, n
        ! print *, i*delta_energy
        pdf(i)%energy=delta_energy*i
+
        ! pdf(i)%pdf=probabilities
 
-       call select_reaction1(endf, i*delta_energy, probabilities)
-       ! print *, i*delta_energy, probabilities
-
-       deallocate(probabilities)
-       ! exit
-       ! total=scattering_reactions(this, endf, i*delta_energy, i)
+       ! call select_reaction1(endf, i*delta_energy, probabilities)
+       call select_reaction1(endf, i*delta_energy, pdf(i)%pdf, pdf(i)%reaction_ids)
     end do
+    deallocate(pdf)
   end subroutine create_cross_section_probability
 
 
