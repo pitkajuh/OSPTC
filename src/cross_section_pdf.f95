@@ -101,7 +101,6 @@ contains
     end do
 
     allocate(probabilities(2+pair_production_size+to))
-    print *, 2+pair_production_size+to, total
 
     do i=1, 2
        probabilities(i)=coherent_and_incoherent(i)/total
@@ -115,9 +114,9 @@ contains
        probabilities(i+2+pair_production_size)=ionization_cross_sections(i)/total
     end do
 
-    do i=1, 2+pair_production_size+to
-       print *, "a", probabilities(i)
-    end do
+    ! do i=1, 2+pair_production_size+to
+    !    print *, "a", probabilities(i)
+    ! end do
 
   end subroutine select_reaction1
 
@@ -128,17 +127,24 @@ contains
     real(kind(1.d0)) :: delta_energy, total
     integer :: n, i
     real(kind(1.d0)), allocatable :: probabilities(:)
+    type(probability_distribution), allocatable :: pdf(:)
     delta_energy=1000.0_8
     total=0.0_8
     n=int((energy_max-energy_min)/delta_energy)
     ! allocate(this%coherent_scattering%pdf(n, n))
     ! allocate(this%incoherent_scattering%pdf(n, n))
+    allocate(pdf(n))
 
     do i=1, n
        ! print *, i*delta_energy
+       pdf(i)%energy=delta_energy*i
+       ! pdf(i)%pdf=probabilities
+
        call select_reaction1(endf, i*delta_energy, probabilities)
+       ! print *, i*delta_energy, probabilities
+
        deallocate(probabilities)
-       exit
+       ! exit
        ! total=scattering_reactions(this, endf, i*delta_energy, i)
     end do
   end subroutine create_cross_section_probability
