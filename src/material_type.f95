@@ -2,6 +2,7 @@ module material_type
   use random
   use interpolate
   use tape_type
+  use cross_section_pdf
   use constants, only: meters_per_centimeter
   implicit none
 
@@ -10,6 +11,7 @@ module material_type
      real(kind(1.d0)) :: density
      real(kind(1.d0)), allocatable :: mu(:, :)
      type(tape) :: endf
+     type(cross_section_probability) :: pr
    contains
      procedure(create_intf), deferred :: create
      procedure, public :: clear_material
@@ -133,6 +135,7 @@ contains
          1.50000E+01,3.092E-02,2.221E-02,2.00000E+01,3.224E-02,2.292E-02],shape=[3, 37])
 
     call process_mu_values(this)
+    call create_cross_section_probability(this%pr, this%endf, 1E3_8, 1.5E6_8)
   end subroutine create_steel
 
   subroutine create_iodine(this)
