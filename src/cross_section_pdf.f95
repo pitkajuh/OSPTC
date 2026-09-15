@@ -1,29 +1,27 @@
 module cross_section_pdf
   use tape_type
+  use search
   implicit none
 
   type :: probability_distribution
-     real(kind(1.d0)) :: energy
      real(kind(1.d0)), allocatable :: pdf(:)
      integer, allocatable :: reaction_ids(:)
-   ! contains
-   !   ! get value
   end type probability_distribution
 
   type :: cross_section_probability
-     ! type(probability_distribution) :: coherent_scattering
-     ! type(probability_distribution) :: incoherent_scattering
-     ! type(probability_distribution), allocatable :: pair_production(:)
-     ! type(probability_distribution), allocatable :: photo_ionization(:)
-
-   ! contains
-
-
-
+     type(probability_distribution), allocatable :: pdf(:)
+     real(kind(1.d0)), allocatable :: energy_range(:)
   end type cross_section_probability
 
 
 contains
+
+  subroutine get_reaction(energy, pdf)
+    real(kind(1.d0)) :: energy
+    type(probability_distribution), allocatable, intent(inout) :: pdf(:)
+    integer :: i
+    ! i=binary_search1d()
+  end subroutine get_reaction
 
   subroutine sum_cross_sections(limits, records, energy, n, total, i)
     real(kind(1.d0)), intent(in) :: energy
@@ -128,16 +126,17 @@ contains
     real(kind(1.d0)) :: delta_energy
     integer :: n, i
     real(kind(1.d0)), allocatable :: probabilities(:)
-    type(probability_distribution), allocatable :: pdf(:)
+
     delta_energy=1000.0_8
     n=int((energy_max-energy_min)/delta_energy)
-    allocate(pdf(n))
+    allocate(this%pdf(n))
+    allocate(this%energy_range(n))
 
     do i=1, n
-       pdf(i)%energy=delta_energy*i
-       call calculate_probabilities(endf, i*delta_energy, pdf(i)%pdf, pdf(i)%reaction_ids)
+       this%energy_range(i)=delta_energy*i
+       call calculate_probabilities(endf, this%energy_range(i), this%pdf(i)%pdf, this%pdf(i)%reaction_ids)
     end do
-    deallocate(pdf)
+    ! deallocate(pdf)
   end subroutine create_cross_section_probability
 
 
