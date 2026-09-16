@@ -49,4 +49,39 @@ contains
     call random_emission_direction(this)
   end subroutine create_photon
 
+  ! function reaction_function1(endf, ph, mfp, energy_lost, pdf) result(end)
+  !   type(cross_section_probability), intent(inout) :: pdf
+  !   type(tape), intent(inout) :: endf
+  !   type(photon), pointer, intent(inout) :: ph
+  !   type(coordinate), intent(in) :: mfp
+  !   real(kind(1.d0)), intent(inout) :: energy_lost
+  !   real(kind(1.d0)) :: energy_before
+  !   integer :: reaction_id
+  !   logical :: end
+  !   end=.false.
+  !   ! reaction_id=select_reaction(endf, ph%energy)
+  !   reaction_id=get_reaction(ph%energy, pdf)
+
+  !   select case (reaction_id)
+  !   case(502)
+  !      call coherent_scattering_reaction(ph, endf)
+  !      energy_lost=0.0_8 ! No energy is lost in coherent/elastic scattering.
+  !   case(504)
+  !      energy_before=ph%energy
+  !      call incoherent_scattering_reaction(ph, endf)
+  !      energy_lost=energy_before-ph%energy
+  !   case(515)
+  !      energy_lost=ph%energy-energy_threshold_pair_elec
+  !      call pair_production(ph, mfp)
+  !   case(517)
+  !      energy_lost=ph%energy-energy_threshold_pair_nuc
+  !      call pair_production(ph, mfp)
+  !   case default
+  !      energy_before=ph%energy
+  !      end=photo_ionization(ph, endf, reaction_id)
+  !      energy_lost=energy_before-ph%energy
+  !   end select
+
+  ! end function reaction_function1
+
 end module photon_type
