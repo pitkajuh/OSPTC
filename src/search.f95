@@ -1,7 +1,8 @@
 module search
   implicit none
 contains
-    function binary_search_1d(array, x, nx) result(i)
+
+  function binary_search_1d(array, x, nx) result(i)
     real(kind(1.d0)), intent(in), dimension(:) :: array
     real(kind(1.d0)), intent(in) :: x
     integer, intent(in) :: nx

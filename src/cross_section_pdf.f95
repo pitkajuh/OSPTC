@@ -1,6 +1,7 @@
 module cross_section_pdf
   use tape_type
   use search
+  use random
   implicit none
 
   type :: probability_distribution
@@ -10,18 +11,51 @@ module cross_section_pdf
 
   type :: cross_section_probability
      type(probability_distribution), allocatable :: pdf(:)
-     real(kind(1.d0)), allocatable :: energy_range(:)
+     real(kind(1.d0)) :: delta_energy
   end type cross_section_probability
-
 
 contains
 
-  subroutine get_reaction(energy, pdf)
-    real(kind(1.d0)) :: energy
-    type(probability_distribution), allocatable, intent(inout) :: pdf(:)
-    integer :: i
-    ! i=binary_search1d()
-  end subroutine get_reaction
+  function get_probabilities(pdf, i_left, i_right) result(id)
+    type(cross_section_probability), intent(inout) :: pdf
+    integer, intent(in) :: i_left, i_right
+    type(probability_distribution) :: pdf_left, pdf_right
+    real(kind(1.d0)), allocatable :: probabilities_left(:), probabilities_right(:)
+    real(kind(1.d0)) :: random_value, value1
+    integer :: i, id
+    id=0
+    pdf_left=pdf%pdf(i_left)
+    probabilities_left=pdf_left%pdf
+    pdf_right=pdf%pdf(i_right)
+    probabilities_right=pdf_right%pdf
+    random_value=std_uniform_distribution()
+
+    if(size(probabilities_left) .ne. size(probabilities_right)) then
+       print *, "Different sizes!"
+       error stop
+    end if
+
+    do i=1, size(probabilities_left)
+       value1=0.5*(probabilities_left(i)+probabilities_right(i))
+
+       if(random_value<value1) then
+          print *, "reaction", i
+          id=i
+          exit
+       end if
+    end do
+
+  end function get_probabilities
+
+  function get_reaction(energy, pdf) result(id)
+    real(kind(1.d0)), intent(in) :: energy
+    type(cross_section_probability), intent(inout) :: pdf
+    integer :: i_left, i_right, id
+    i_left=int(energy/pdf%delta_energy)
+    i_right=i_left+1
+    print *, i_left, i_right
+    id=get_probabilities(pdf, i_left, i_right)
+  end function get_reaction
 
   subroutine sum_cross_sections(limits, records, energy, n, total, i)
     real(kind(1.d0)), intent(in) :: energy
@@ -124,19 +158,18 @@ contains
     type(tape), intent(in) :: endf
     real(kind(1.d0)), intent(in) :: energy_min, energy_max
     real(kind(1.d0)) :: delta_energy
-    integer :: n, i
-    real(kind(1.d0)), allocatable :: probabilities(:)
-
+    integer :: n, i, id
     delta_energy=1000.0_8
+    this%delta_energy=delta_energy
     n=int((energy_max-energy_min)/delta_energy)
     allocate(this%pdf(n))
-    allocate(this%energy_range(n))
 
     do i=1, n
-       this%energy_range(i)=delta_energy*i
-       call calculate_probabilities(endf, this%energy_range(i), this%pdf(i)%pdf, this%pdf(i)%reaction_ids)
+       call calculate_probabilities(endf, delta_energy*i, this%pdf(i)%pdf, this%pdf(i)%reaction_ids)
     end do
-    ! deallocate(pdf)
+    id=get_reaction(5E5_8, this)
+    print *, id
+
   end subroutine create_cross_section_probability
 
 

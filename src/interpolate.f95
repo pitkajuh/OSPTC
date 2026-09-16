@@ -1,7 +1,9 @@
 module interpolate
   use search
   implicit none
+
 contains
+
   function linear_interpolation(array, x, nx, axis1, axis2) result(r)
     integer, intent(in) :: nx, axis1, axis2
     real(kind(1.d0)), intent(in) :: x
