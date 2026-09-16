@@ -22,24 +22,33 @@ contains
     type(probability_distribution) :: pdf_left, pdf_right
     real(kind(1.d0)), allocatable :: probabilities_left(:), probabilities_right(:)
     real(kind(1.d0)) :: random_value, value1
-    integer :: i, id
+    integer :: i, id, size1
     id=0
     pdf_left=pdf%pdf(i_left)
     probabilities_left=pdf_left%pdf
     pdf_right=pdf%pdf(i_right)
     probabilities_right=pdf_right%pdf
     random_value=std_uniform_distribution()
+    size1=size(probabilities_left)
 
-    if(size(probabilities_left) .ne. size(probabilities_right)) then
-       print *, "Different sizes!"
-       error stop
+    if(size(probabilities_left)<size(probabilities_right)) then
+       size1=size(probabilities_right)
+
+       do i=1, size1
+          value1=probabilities_right(i)
+
+          if(random_value<value1) then
+             id=i
+             exit
+          end if
+       end do
+       return
     end if
 
-    do i=1, size(probabilities_left)
+    do i=1, size1
        value1=0.5*(probabilities_left(i)+probabilities_right(i))
 
        if(random_value<value1) then
-          print *, "reaction", i
           id=i
           exit
        end if
@@ -53,11 +62,11 @@ contains
     integer :: i_left, i_right, id
     i_left=int(energy/pdf%delta_energy)
     i_right=i_left+1
-    print *, i_left, i_right
+    print *, i_left, i_right, energy/pdf%delta_energy, modulo(energy, pdf%delta_energy)
     id=get_probabilities(pdf, i_left, i_right)
   end function get_reaction
 
-  subroutine sum_cross_sections(limits, records, energy, n, total, i)
+  subroutine sum_cross_sections1(limits, records, energy, n, total, i)
     real(kind(1.d0)), intent(in) :: energy
     real(kind(1.d0)), intent(inout) :: total
     real(kind(1.d0)), intent(inout), dimension(:) :: limits
@@ -67,7 +76,7 @@ contains
     r=linear_interpolation(records, energy, n, 1, 2)
     limits(i)=r+limits(i-1)
     total=total+r
-  end subroutine sum_cross_sections
+  end subroutine sum_cross_sections1
 
   subroutine calculate_probabilities(endf, energy, probabilities, reaction_ids)
     type(tape), intent(in) :: endf
@@ -92,7 +101,7 @@ contains
     coherent_and_incoherent(1)=total
     scattering_ids(1)=502
 
-    call sum_cross_sections(coherent_and_incoherent, endf%mf23% &
+    call sum_cross_sections1(coherent_and_incoherent, endf%mf23% &
          incoherent_scattering%records, energy, &
          endf%mf23%incoherent_scattering%n, total, 2)
     scattering_ids(2)=504
@@ -167,10 +176,16 @@ contains
     do i=1, n
        call calculate_probabilities(endf, delta_energy*i, this%pdf(i)%pdf, this%pdf(i)%reaction_ids)
     end do
-    id=get_reaction(5E5_8, this)
+    ! id=get_reaction(5.55E5_8, this)
+    id=get_reaction(7.4E3_8, this)
     print *, id
+    ! id=get_reaction(i*delta_energy, this)
+
+    do i=1, n-1
+       id=get_reaction(i*delta_energy, this)
+       print *, id, i*delta_energy
+    end do
 
   end subroutine create_cross_section_probability
-
 
 end module cross_section_pdf

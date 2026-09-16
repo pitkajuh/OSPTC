@@ -1,6 +1,7 @@
 module photon_type
   use constants, only: pi, pi2, meters_per_centimeter
   use coordinate_type
+  use cross_section_pdf
   implicit none
 
   type :: photon
