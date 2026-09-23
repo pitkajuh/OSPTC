@@ -16,72 +16,105 @@ module cross_section_pdf
 
 contains
 
-  function get_probabilities(pdf, i_left, i_right) result(id)
+  function get_probabilities(pdf, i_left, i_middle, energy) result(id)
     type(cross_section_probability), intent(inout) :: pdf
-    integer, intent(in) :: i_left, i_right
+    real(kind(1.d0)), intent(in) :: energy
+    integer, intent(in) :: i_left, i_middle
     type(probability_distribution) :: pdf_left, pdf_right
     real(kind(1.d0)), allocatable :: probabilities_left(:), probabilities_right(:)
+    real(kind(1.d0)) :: y_left, x_left, y_middle, x_middle, x_value
     real(kind(1.d0)) :: random_value, value1
     integer :: i, id, size1
     id=0
     pdf_left=pdf%pdf(i_left)
     probabilities_left=pdf_left%pdf
-    pdf_right=pdf%pdf(i_right)
+    pdf_right=pdf%pdf(i_middle)
     probabilities_right=pdf_right%pdf
     random_value=std_uniform_distribution()
     size1=size(probabilities_left)
+
+
+
+    x_left=i_left*pdf%delta_energy
+
+    x_middle=i_middle*pdf%delta_energy
+    x_value=energy
+
+
+
+
+    ! print *, i_left*pdf%delta_energy, i_middle*pdf%delta_energy, energy
+
     ! print *, size(pdf_right%reaction_ids), size(pdf_left%reaction_ids)
-    if(size(probabilities_left)<size(probabilities_right)) then
-       size1=size(probabilities_right)
+    ! if(size(probabilities_left)<size(probabilities_right)) then
+    ! !    size1=size(probabilities_right)
+    !    print *, "smaller", size(probabilities_left), size(probabilities_right)
+    ! !    do i=1, size1
+    ! !       value1=probabilities_right(i)
 
-       do i=1, size1
-          value1=probabilities_right(i)
+    ! !       if(random_value<value1) then
+    ! !          ! id=pdf_right%reaction_ids(i)
 
-          if(random_value<value1) then
-             ! id=pdf_right%reaction_ids(i)
 
-             if(i<size(pdf_right%reaction_ids)) then
-                id=pdf_right%reaction_ids(i)
-                print *, id
-             end if
 
-             id=i
-             exit
-          end if
-       end do
-       return
-    end if
+
+    ! !          ! if(i<size(pdf_right%reaction_ids)) then
+    ! !             id=pdf_right%reaction_ids(i)
+    ! !             ! print *, id
+    ! !          ! end if
+    ! !          ! id=i
+    ! !          ! exit
+    ! !       end if
+    ! !    end do
+    ! !    return
+    ! end if
 
     do i=1, size1
-       value1=0.5*(probabilities_left(i)+probabilities_right(i))
+       ! value1=0.5*(probabilities_left(i)+probabilities_right(i))
+       y_left=probabilities_left(i)
+       y_middle=probabilities_right(i)
 
+
+       value1=interpolation_function(x_left, x_middle, y_left,  y_middle, x_value)
+       print *, y_left,  value1, y_middle
        if(random_value<value1) then
-          print *, size(pdf_right%reaction_ids), size(pdf_left%reaction_ids)
+          ! print *, size(pdf_right%reaction_ids), size(pdf_left%reaction_ids)
+
           ! id=i
           ! if(pdf_right%reaction_ids(i)==pdf_left%reaction_ids(i)) then
           !    print *, "same"
           ! end if
           ! id=pdf%reaction_ids(i)
 
-          if(i<size(pdf_right%reaction_ids)) then
+
+
+          ! if(i<size(pdf_right%reaction_ids)) then
              id=pdf_right%reaction_ids(i)
-             print *, id
-          end if
+             ! print *, id
+          ! end if
+
+
+
           ! id=i
           exit
        end if
     end do
-
+    print *, id
   end function get_probabilities
 
   function get_reaction(energy, pdf) result(id)
     real(kind(1.d0)), intent(in) :: energy
     type(cross_section_probability), intent(inout) :: pdf
-    integer :: i_left, i_right, id
+    integer :: i_left, i_middle, id
+    ! real(kind(1.d0)) :: in
+    ! print *, interpolation_function(int(energy/pdf%delta_energy)*delta_energy)
     i_left=int(energy/pdf%delta_energy)
-    i_right=i_left+1
-    ! print *, i_left, i_right, energy/pdf%delta_energy, modulo(energy, pdf%delta_energy)
-    id=get_probabilities(pdf, i_left, i_right)
+
+    i_middle=i_left+1
+    ! print *, i_left*pdf%delta_energy, i_middle*pdf%delta_energy, energy
+
+    ! print *, i_left, i_middle, energy/pdf%delta_energy, modulo(energy, pdf%delta_energy)
+    id=get_probabilities(pdf, i_left, i_middle, energy)
   end function get_reaction
 
   subroutine sum_cross_sections1(limits, records, energy, n, total, i)
@@ -151,7 +184,7 @@ contains
             endf%mf23%n_ionization)
     end if
 
-    allocate(reaction_ids(2+pair_production_size))
+    allocate(reaction_ids(2+pair_production_size+to))
     allocate(ionization_cross_sections(to))
 
     do i=1, to
@@ -176,6 +209,7 @@ contains
 
     do i=1, to
        probabilities(i+2+pair_production_size)=ionization_cross_sections(i)/total
+       reaction_ids(i+2+pair_production_size)=i
     end do
 
   end subroutine calculate_probabilities
@@ -184,7 +218,7 @@ contains
     type(cross_section_probability), intent(inout) :: this
     type(tape), intent(in) :: endf
     real(kind(1.d0)), intent(in) :: energy_min, energy_max
-    real(kind(1.d0)) :: delta_energy
+    real(kind(1.d0)) :: delta_energy, energy
     integer :: n, i, id
     delta_energy=1000.0_8
     this%delta_energy=delta_energy
@@ -195,13 +229,14 @@ contains
        call calculate_probabilities(endf, delta_energy*i, this%pdf(i)%pdf, this%pdf(i)%reaction_ids)
     end do
     ! id=get_reaction(5.55E5_8, this)
-    id=get_reaction(7.4E3_8, this)
+    ! id=get_reaction(7.4E3_8, this)
     ! print *, id
     ! id=get_reaction(i*delta_energy, this)
 
-    do i=1, n-1
-       id=get_reaction(i*delta_energy, this)
-       ! print *, id, i*delta_energy
+    do i=1, n-2
+       energy=i*delta_energy+500
+       id=get_reaction(energy, this)
+
     end do
 
   end subroutine create_cross_section_probability
