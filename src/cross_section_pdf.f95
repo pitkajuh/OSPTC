@@ -2,7 +2,7 @@ module cross_section_pdf
   use tape_type
   use search
   use random
-  use constants, only:energy_threshold_pair_nuc, energy_threshold_pair_elec
+  use constants, only:energy_threshold_pair_nuc, energy_threshold_pair_elec, cut_off_energy
   implicit none
 
   type :: probability_distribution
@@ -82,8 +82,20 @@ contains
     type(tape), intent(in) :: endf
     real(kind(1.d0)), intent(in) :: energy_min, energy_max, delta_energy
     real(kind(1.d0)) :: energy, ionization_energy
-    integer :: size, n, i, j
+    integer :: size, n, i, j, n1
     n=int((energy_max-energy_min)/delta_energy)
+    n1=0
+
+    ! Remove ionization energies which are lower than cut-off energy
+    do i=1, endf%mf23%n_ionization
+       if(endf%mf23%ionization_energies(i)<cut_off_energy) then
+          n1=n1+1
+       end if
+    end do
+
+    i=1
+    i=i+n1
+    n=n-n1
 
     if(energy_max>=energy_threshold_pair_elec) then
        size=4+endf%mf23%n_ionization
@@ -98,7 +110,7 @@ contains
 
     allocate(this%energy_range(n))
     j=1
-    i=1
+
     energy=delta_energy
 
     do while(i<=endf%mf23%n_ionization)
@@ -138,10 +150,6 @@ contains
        this%energy_range(j)=energy
        energy=energy+delta_energy
        j=j+1
-    end do
-
-    do i=1, n
-       print *, i, this%energy_range(i)
     end do
 
   end subroutine create_energy_range
@@ -239,15 +247,12 @@ contains
     integer :: n, i, id
     delta_energy=1000.0_8
     this%delta_energy=delta_energy
-    n=int((energy_max-energy_min)/delta_energy)
+    call create_energy_range(this, endf, energy_min, energy_max, delta_energy)
+    n=size(this%energy_range)
     allocate(this%pdf(n))
 
-
-    call create_energy_range(this, endf, energy_min, energy_max, delta_energy)
-
-
     do i=1, n
-       call calculate_probabilities(endf, delta_energy*i, this%pdf(i)%pdf, this%pdf(i)%reaction_ids)
+       call calculate_probabilities(endf, this%energy_range(i), this%pdf(i)%pdf, this%pdf(i)%reaction_ids)
     end do
     ! id=get_reaction(5.55E5_8, this)
     id=get_reaction(7.4E3_8, this)

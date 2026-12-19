@@ -14,4 +14,5 @@ module constants
   real(kind(1.d0)) :: energy_threshold_pair_elec=4*5.11E5_8 ! eV/c^2
   real(kind(1.d0)) :: elementary_charge=1.602176462E-19_8 ! C, J/eV
   real(kind(1.d0)) :: meters_per_centimeter=0.01_8
+  real(kind(1.d0)) :: cut_off_energy=1000_8
 end module constants

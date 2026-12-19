@@ -3,6 +3,7 @@ module surface_tracking_algorithm
   use cell_type
   use results_type
   use physics_routine
+  use constants, only:cut_off_energy
   implicit none
 
 contains
@@ -26,8 +27,8 @@ contains
 
     ! 1000 is just a threshold for preventing infinite loops.
     do i=1, 1000
-       ! Ignore photons with energy less than 1 keV.
-       if(ph%energy<1E3) then
+       ! Ignore photons with energy less than cut-off energy.
+       if(ph%energy<cut_off_energy) then
           end_tracking=.true.
           exit
        end if
