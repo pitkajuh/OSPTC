@@ -2,6 +2,7 @@ module cross_section_pdf
   use tape_type
   use search
   use random
+  use constants, only:energy_threshold_pair_nuc, energy_threshold_pair_elec
   implicit none
 
   type :: probability_distribution
@@ -11,6 +12,7 @@ module cross_section_pdf
 
   type :: cross_section_probability
      type(probability_distribution), allocatable :: pdf(:)
+     real(kind(1.d0)), allocatable :: energy_range(:)
      real(kind(1.d0)) :: delta_energy
   end type cross_section_probability
 
@@ -36,22 +38,22 @@ contains
     x_left=i_left*pdf%delta_energy
     x_middle=i_middle*pdf%delta_energy
     x_value=energy
-    print *, size(probabilities_left), size(probabilities_right)
-    print *, probabilities_left
-    print *, probabilities_right
+    ! print *, size(probabilities_left), size(probabilities_right)
+    ! print *, probabilities_left
+    ! print *, probabilities_right
 
     do i=1, size1
        y_left=probabilities_left(i)
        y_middle=probabilities_right(i)
        ! value1=interpolation_function(x_left, x_middle, y_left,  y_middle, x_value)
        value1=0.5*(probabilities_left(i)+probabilities_right(i))
-       print *, value1, random_value
+       ! print *, value1, random_value
        if(random_value<value1) then
           id=pdf_left%reaction_ids(i)
           exit
        end if
     end do
-    print *, id
+    ! print *, id
   end function get_probabilities
 
   function get_reaction(energy, pdf) result(id)
@@ -74,6 +76,60 @@ contains
     limits(i)=r+limits(i-1)
     total=total+r
   end subroutine sum_cross_sections1
+
+  subroutine create_energy_range(this, endf, energy_min, energy_max, delta_energy)
+    type(cross_section_probability), intent(inout) :: this
+    type(tape), intent(in) :: endf
+    real(kind(1.d0)), intent(in) :: energy_min, energy_max, delta_energy
+    real(kind(1.d0)) :: energy, ionization_energy
+    integer :: size, n, i, j, n1, from, k
+    real(kind(1.d0)) :: e1(10)
+    n=int((energy_max-energy_min)/delta_energy)
+    allocate(this%energy_range(n))
+    j=1
+    i=1
+    k=1
+    n1=endf%mf23%n_ionization
+    if(energy_max>=energy_threshold_pair_elec) then
+       size=4+endf%mf23%n_ionization
+    else if(energy_max>=energy_threshold_pair_nuc) then
+       size=3+endf%mf23%n_ionization
+    else
+       size=2+endf%mf23%n_ionization
+    end if
+
+    energy=k*delta_energy
+
+    do while(i<=n1)
+       ionization_energy=endf%mf23%ionization_energies(i)
+
+       if(ionization_energy<energy) then
+          this%energy_range(j)=ionization_energy
+          i=i+1
+       else
+          this%energy_range(j)=energy
+          energy=k*delta_energy
+          k=k+1
+       end if
+       j=j+1
+    end do
+
+    ! ! k=k+1
+    ! ! energy=k*delta_energy
+    ! j=k+i
+
+    ! do while(j<=n)
+    !    energy=j*delta_energy
+    !    this%energy_range(j)=energy
+    !    j=j+1
+    ! end do
+
+    print *, energy
+    do i=1, 20
+       print *, this%energy_range(i), size
+    end do
+
+  end subroutine create_energy_range
 
   subroutine calculate_probabilities(endf, energy, probabilities, reaction_ids)
     type(tape), intent(in) :: endf
@@ -170,6 +226,10 @@ contains
     this%delta_energy=delta_energy
     n=int((energy_max-energy_min)/delta_energy)
     allocate(this%pdf(n))
+
+
+    call create_energy_range(this, endf, energy_min, energy_max, delta_energy)
+
 
     do i=1, n
        call calculate_probabilities(endf, delta_energy*i, this%pdf(i)%pdf, this%pdf(i)%reaction_ids)
