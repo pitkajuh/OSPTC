@@ -173,6 +173,7 @@ contains
          1.00000E+07,4.002E-02,2.714E-02,1.50000E+07,4.455E-02,2.980E-02,&
          2.00000E+07,4.823E-02,3.101E-02],shape=[3,48])
     call process_mu_values(this)
+    call create_cross_section_probability(this%pr, this%endf, 1E3_8, 1.5E6_8)
   end subroutine create_iodine
 
   subroutine create_sodium(this)
@@ -205,6 +206,7 @@ contains
          8.00000E+06,2.319E-02,1.595E-02,1.00000E+07,2.181E-02,1.552E-02,&
          1.50000E+07,2.023E-02,1.508E-02,2.00000E+07,1.970E-02,1.496E-02],shape=[3, 39])
     call process_mu_values(this)
+    call create_cross_section_probability(this%pr, this%endf, 1E3_8, 1.5E6_8)
   end subroutine create_sodium
 
   subroutine create_titanium(this)
@@ -237,6 +239,7 @@ contains
          1.00000E+07,2.727E-02,1.933E-02,1.50000E+07,2.762E-02,2.013E-02,&
          2.00000E+07,2.844E-02,2.067E-02],shape=[3,38])
     call process_mu_values(this)
+    call create_cross_section_probability(this%pr, this%endf, 1E3_8, 1.5E6_8)
   end subroutine create_titanium
 
   subroutine create_nitrogen(this)
@@ -269,6 +272,7 @@ contains
          1.00000E+01,2.024E-02,1.434E-02,1.50000E+01,1.782E-02,1.332E-02,&
          2.00000E+01,1.673E-02,1.285E-02],shape=[3,36])
     call process_mu_values(this)
+    call create_cross_section_probability(this%pr, this%endf, 1E3_8, 1.5E6_8)
   end subroutine create_nitrogen
 
   subroutine create_hydrogen(this)
@@ -301,6 +305,7 @@ contains
          1.00000E+01,3.254E-02,2.247E-02,1.50000E+01,2.539E-02,1.837E-02,&
          2.00000E+01,2.153E-02,1.606E-02],shape=[3,36])
     call process_mu_values(this)
+    call create_cross_section_probability(this%pr, this%endf, 1E3_8, 1.5E6_8)
   end subroutine create_hydrogen
 
   subroutine create_oxygen(this)
@@ -333,5 +338,6 @@ contains
          1.00000E+01,2.089E-02,1.483E-02,1.50000E+01,1.866E-02,1.396E-02,&
          2.00000E+01,1.770E-02,1.360E-02],shape=[3,36])
     call process_mu_values(this)
+    call create_cross_section_probability(this%pr, this%endf, 1E3_8, 1.5E6_8)
   end subroutine create_oxygen
 end module material_type

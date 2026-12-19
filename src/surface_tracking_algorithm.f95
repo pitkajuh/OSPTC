@@ -57,7 +57,7 @@ contains
              call add_result(statistics, ph, cell_all(cell_index)%cell_array%mass)
              ph%origin=ph%mfp
              end_tracking=reaction_function(cell_all(cell_index)%cell_array%cell_material% &
-                  endf, ph, ph%mfp, energy_lost)
+                  endf, ph, ph%mfp, energy_lost, cell_all(cell_index)%cell_array%cell_material%pr)
              !omp reduction(+:cell_all(cell_index)%cell_array%accumulated_energy)
              cell_all(cell_index)%cell_array%accumulated_energy=cell_all(cell_index)% &
                   cell_array%accumulated_energy+energy_lost

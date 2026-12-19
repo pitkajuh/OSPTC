@@ -6,118 +6,52 @@ module physics_routine
 
 contains
 
-  subroutine sum_cross_sections(limits, records, energy, n, total, i)
+  function select_reaction(energy, pr) result(id)
     real(kind(1.d0)), intent(in) :: energy
-    real(kind(1.d0)), intent(inout) :: total
-    real(kind(1.d0)), intent(inout), dimension(:) :: limits
-    integer, intent(in) :: n, i
-    real(kind(1.d0)), allocatable :: records(:, :)
-    real(kind(1.d0)) :: r
-    r=linear_interpolation(records, energy, n, 1, 2)
-    limits(i)=r+limits(i-1)
-    total=total+r
-  end subroutine sum_cross_sections
+    type(cross_section_probability), intent(inout) :: pr
+    integer :: i_left, i_middle, id, i
+    type(probability_distribution) :: pdf_left, pdf_right
+    real(kind(1.d0)), allocatable :: probabilities_left(:), probabilities_right(:)
+    real(kind(1.d0)) :: y_left, x_left, y_middle, x_middle, x_value
+    real(kind(1.d0)) :: random_value, value1
+    id=502
+    i_left=int(energy/pr%delta_energy)
+    i_middle=i_left+1
 
-  function select_reaction(endf, energy) result(reaction_id)
-    type(tape), intent(inout) :: endf
-    real(kind(1.d0)), intent(in) :: energy
-    real(kind(1.d0)) :: r, total, random_value
-    integer, dimension(2) :: scattering_ids
-    integer, dimension(2) :: pair_production_ids
-    integer :: i, reaction_id, pair_production_size, to
-    real(kind(1.d0)), dimension(2) :: coherent_and_incoherent
-    real(kind(1.d0)), dimension(2) :: pair_production_cross_sections
-    real(kind(1.d0)), allocatable :: ionization_cross_sections(:)
-    pair_production_size=0
-    i=2
-    r=0.0_8
-    total=0.0_8
-    reaction_id=0
+    pdf_left=pr%pdf(i_left)
+    probabilities_left=pdf_left%pdf
+    pdf_right=pr%pdf(i_middle)
+    probabilities_right=pdf_right%pdf
 
-    total=linear_interpolation(endf%mf23%coherent_scattering% &
-         records, energy, endf%mf23%coherent_scattering%n, 1, 2)
-    coherent_and_incoherent(1)=total
-    scattering_ids(1)=502
-
-    call sum_cross_sections(coherent_and_incoherent, endf%mf23% &
-         incoherent_scattering%records, energy, &
-         endf%mf23%incoherent_scattering%n, total, 2)
-    scattering_ids(2)=504
-
-    if(energy>=endf%mf23%pair_formation_elec%records(1, 1)) then
-       pair_production_size=pair_production_size+1
-       pair_production_ids(pair_production_size)=515
-       r=linear_interpolation(endf%mf23%pair_formation_elec% &
-            records, energy, endf%mf23%pair_formation_elec%n, 1, 2)
-       total=total+r
-       pair_production_cross_sections(pair_production_size)=total
-    end if
-
-    if(energy>=endf%mf23%pair_formation_nuc%records(1, 1)) then
-       pair_production_size=pair_production_size+1
-       pair_production_ids(pair_production_size)=517
-       r=linear_interpolation(endf%mf23%pair_formation_nuc% &
-            records, energy, endf%mf23%pair_formation_nuc%n, 1, 2)
-       total=total+r
-       pair_production_cross_sections(pair_production_size)=total
-    end if
-
-    ! Compare energy to largest ionization value. If it is equal or
-    ! larger, all ionization reactions can be included.
-    if(energy>=endf%mf23%ionization_energies(endf%mf23%n_ionization)) then
-       to=endf%mf23%n_ionization
-    else
-       to=binary_search_1d(endf%mf23%ionization_energies, energy, &
-            endf%mf23%n_ionization)
-    end if
-
-    allocate(ionization_cross_sections(to))
-
-    do i=1, to
-       r=linear_interpolation(endf%mf23%photo_ionization(endf%mf23% &
-            n_ionization-i+1)%records, energy, endf%mf23% &
-            photo_ionization(endf%mf23%n_ionization-i+1)%n, 1, 2)
-       total=total+r
-       ionization_cross_sections(i)=total
-    end do
-
+    x_left=i_left*pr%delta_energy
+    x_middle=i_middle*pr%delta_energy
+    x_value=energy
     random_value=std_uniform_distribution()
 
-    do i=1, 2
-       if(random_value<coherent_and_incoherent(i)/total) then
-          deallocate(ionization_cross_sections)
-          reaction_id=scattering_ids(i)
-          return
+    do i=1, size(probabilities_left)
+       y_left=probabilities_left(i)
+       y_middle=probabilities_right(i)
+       value1=interpolation_function(x_left, x_middle, y_left,  y_middle, x_value)
+
+       if(random_value<value1) then
+          id=pdf_left%reaction_ids(i)
+          exit
        end if
     end do
 
-    do i=1, pair_production_size
-       if(random_value<pair_production_cross_sections(i)/total) then
-          deallocate(ionization_cross_sections)
-          reaction_id=pair_production_ids(i)
-          return
-       end if
-    end do
-
-    do i=1, to
-       if(random_value<ionization_cross_sections(i)/total) then
-          reaction_id=i
-          deallocate(ionization_cross_sections)
-          return
-       end if
-    end do
   end function select_reaction
 
-  function reaction_function(endf, ph, mfp, energy_lost) result(end)
+  function reaction_function(endf, ph, mfp, energy_lost, pr) result(end)
     type(tape), intent(inout) :: endf
     type(photon), pointer, intent(inout) :: ph
     type(coordinate), intent(in) :: mfp
     real(kind(1.d0)), intent(inout) :: energy_lost
+    type(cross_section_probability), intent(inout) :: pr
     real(kind(1.d0)) :: energy_before
     integer :: reaction_id
     logical :: end
     end=.false.
-    reaction_id=select_reaction(endf, ph%energy)
+    reaction_id=select_reaction(ph%energy, pr)
 
     select case (reaction_id)
     case(502)

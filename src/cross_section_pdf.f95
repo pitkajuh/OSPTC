@@ -18,52 +18,47 @@ module cross_section_pdf
 
 contains
 
-  function get_probabilities(pdf, i_left, i_middle, energy) result(id)
-    type(cross_section_probability), intent(inout) :: pdf
-    real(kind(1.d0)), intent(in) :: energy
-    integer, intent(in) :: i_left, i_middle
-    type(probability_distribution) :: pdf_left, pdf_right
-    real(kind(1.d0)), allocatable :: probabilities_left(:), probabilities_right(:)
-    real(kind(1.d0)) :: y_left, x_left, y_middle, x_middle, x_value
-    real(kind(1.d0)) :: random_value, value1
-    integer :: i, id, size1
-    id=0
-    pdf_left=pdf%pdf(i_left)
-    probabilities_left=pdf_left%pdf
-    pdf_right=pdf%pdf(i_middle)
-    probabilities_right=pdf_right%pdf
-    random_value=std_uniform_distribution()
-    size1=size(probabilities_left)
+  ! function get_probabilities(pdf, i_left, i_middle, energy) result(id)
+  !   type(cross_section_probability), intent(inout) :: pdf
+  !   real(kind(1.d0)), intent(in) :: energy
+  !   integer, intent(in) :: i_left, i_middle
+  !   type(probability_distribution) :: pdf_left, pdf_right
+  !   real(kind(1.d0)), allocatable :: probabilities_left(:), probabilities_right(:)
+  !   real(kind(1.d0)) :: y_left, x_left, y_middle, x_middle, x_value
+  !   real(kind(1.d0)) :: random_value, value1
+  !   integer :: i, id
+  !   id=0
+  !   pdf_left=pdf%pdf(i_left)
+  !   probabilities_left=pdf_left%pdf
+  !   pdf_right=pdf%pdf(i_middle)
+  !   probabilities_right=pdf_right%pdf
 
-    x_left=i_left*pdf%delta_energy
-    x_middle=i_middle*pdf%delta_energy
-    x_value=energy
-    ! print *, size(probabilities_left), size(probabilities_right)
-    ! print *, probabilities_left
-    ! print *, probabilities_right
+  !   x_left=i_left*pdf%delta_energy
+  !   x_middle=i_middle*pdf%delta_energy
+  !   x_value=energy
+  !   random_value=std_uniform_distribution()
 
-    do i=1, size1
-       y_left=probabilities_left(i)
-       y_middle=probabilities_right(i)
-       ! value1=interpolation_function(x_left, x_middle, y_left,  y_middle, x_value)
-       value1=0.5*(probabilities_left(i)+probabilities_right(i))
-       ! print *, value1, random_value
-       if(random_value<value1) then
-          id=pdf_left%reaction_ids(i)
-          exit
-       end if
-    end do
-    ! print *, id
-  end function get_probabilities
+  !   do i=1, size(probabilities_left)
+  !      y_left=probabilities_left(i)
+  !      y_middle=probabilities_right(i)
+  !      value1=interpolation_function(x_left, x_middle, y_left,  y_middle, x_value)
 
-  function get_reaction(energy, pdf) result(id)
-    real(kind(1.d0)), intent(in) :: energy
-    type(cross_section_probability), intent(inout) :: pdf
-    integer :: i_left, i_middle, id
-    i_left=int(energy/pdf%delta_energy)
-    i_middle=i_left+1
-    id=get_probabilities(pdf, i_left, i_middle, energy)
-  end function get_reaction
+  !      if(random_value<value1) then
+  !         id=pdf_left%reaction_ids(i)
+  !         exit
+  !      end if
+  !   end do
+
+  ! end function get_probabilities
+
+  ! function get_reaction(energy, pdf) result(id)
+  !   real(kind(1.d0)), intent(in) :: energy
+  !   type(cross_section_probability), intent(inout) :: pdf
+  !   integer :: i_left, i_middle, id
+  !   i_left=int(energy/pdf%delta_energy)
+  !   i_middle=i_left+1
+  !   id=get_probabilities(pdf, i_left, i_middle, energy)
+  ! end function get_reaction
 
   subroutine sum_cross_sections1(limits, records, energy, n, total, i)
     real(kind(1.d0)), intent(in) :: energy
@@ -182,24 +177,6 @@ contains
          endf%mf23%incoherent_scattering%n, total, 2)
     scattering_ids(2)=504
 
-    ! if(energy>=endf%mf23%pair_formation_elec%records(1, 1)) then
-    !    pair_production_size=pair_production_size+1
-    !    pair_production_ids(pair_production_size)=515
-    !    r=linear_interpolation(endf%mf23%pair_formation_elec% &
-    !         records, energy, endf%mf23%pair_formation_elec%n, 1, 2)
-    !    total=total+r
-    !    pair_production_cross_sections(pair_production_size)=total
-    ! end if
-
-    ! if(energy>=endf%mf23%pair_formation_nuc%records(1, 1)) then
-    !    pair_production_size=pair_production_size+1
-    !    pair_production_ids(pair_production_size)=517
-    !    r=linear_interpolation(endf%mf23%pair_formation_nuc% &
-    !         records, energy, endf%mf23%pair_formation_nuc%n, 1, 2)
-    !    total=total+r
-    !    pair_production_cross_sections(pair_production_size)=total
-    ! end if
-
     ! Compare energy to largest ionization value. If it is equal or
     ! larger, all ionization reactions can be included.
     if(energy>=endf%mf23%ionization_energies(endf%mf23%n_ionization)) then
@@ -209,7 +186,6 @@ contains
             endf%mf23%n_ionization)
     end if
 
-    ! allocate(reaction_ids(2+pair_production_size+to))
     allocate(ionization_cross_sections(to))
 
     do i=1, to
@@ -252,13 +228,10 @@ contains
     end do
 
     do i=1, pair_production_size
-
        probabilities(i+2+to)=pair_production_cross_sections(i)/total
        reaction_ids(i+2+to)=pair_production_ids(i)
     end do
 
-    ! print *, probabilities
-    print *, energy, reaction_ids
   end subroutine calculate_probabilities
 
   subroutine create_cross_section_probability(this, endf, energy_min, energy_max)
@@ -266,7 +239,7 @@ contains
     type(tape), intent(in) :: endf
     real(kind(1.d0)), intent(in) :: energy_min, energy_max
     real(kind(1.d0)) :: delta_energy
-    integer :: n, i, id
+    integer :: n, i
     delta_energy=1000.0_8
     this%delta_energy=delta_energy
     call create_energy_range(this, endf, energy_min, energy_max, delta_energy)
@@ -274,19 +247,8 @@ contains
     allocate(this%pdf(n))
 
     do i=1, n
-       ! print *, this%energy_range(i)
        call calculate_probabilities(endf, this%energy_range(i), this%pdf(i)%pdf, this%pdf(i)%reaction_ids)
     end do
-    ! id=get_reaction(5.55E5_8, this)
-    id=get_reaction(7.4E3_8, this)
-    print *, id
-    ! id=get_reaction(i*delta_energy, this)
-
-    ! do i=1, n-2
-    !    energy=i*delta_energy+500
-    !    id=get_reaction(energy, this)
-
-    ! end do
 
   end subroutine create_cross_section_probability
 
