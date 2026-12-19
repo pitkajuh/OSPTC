@@ -182,6 +182,44 @@ contains
          endf%mf23%incoherent_scattering%n, total, 2)
     scattering_ids(2)=504
 
+    ! if(energy>=endf%mf23%pair_formation_elec%records(1, 1)) then
+    !    pair_production_size=pair_production_size+1
+    !    pair_production_ids(pair_production_size)=515
+    !    r=linear_interpolation(endf%mf23%pair_formation_elec% &
+    !         records, energy, endf%mf23%pair_formation_elec%n, 1, 2)
+    !    total=total+r
+    !    pair_production_cross_sections(pair_production_size)=total
+    ! end if
+
+    ! if(energy>=endf%mf23%pair_formation_nuc%records(1, 1)) then
+    !    pair_production_size=pair_production_size+1
+    !    pair_production_ids(pair_production_size)=517
+    !    r=linear_interpolation(endf%mf23%pair_formation_nuc% &
+    !         records, energy, endf%mf23%pair_formation_nuc%n, 1, 2)
+    !    total=total+r
+    !    pair_production_cross_sections(pair_production_size)=total
+    ! end if
+
+    ! Compare energy to largest ionization value. If it is equal or
+    ! larger, all ionization reactions can be included.
+    if(energy>=endf%mf23%ionization_energies(endf%mf23%n_ionization)) then
+       to=endf%mf23%n_ionization
+    else
+       to=binary_search_1d(endf%mf23%ionization_energies, energy, &
+            endf%mf23%n_ionization)
+    end if
+
+    ! allocate(reaction_ids(2+pair_production_size+to))
+    allocate(ionization_cross_sections(to))
+
+    do i=1, to
+       r=linear_interpolation(endf%mf23%photo_ionization(endf%mf23% &
+            n_ionization-i+1)%records, energy, endf%mf23% &
+            photo_ionization(endf%mf23%n_ionization-i+1)%n, 1, 2)
+       total=total+r
+       ionization_cross_sections(i)=total
+    end do
+
     if(energy>=endf%mf23%pair_formation_elec%records(1, 1)) then
        pair_production_size=pair_production_size+1
        pair_production_ids(pair_production_size)=515
@@ -200,26 +238,7 @@ contains
        pair_production_cross_sections(pair_production_size)=total
     end if
 
-    ! Compare energy to largest ionization value. If it is equal or
-    ! larger, all ionization reactions can be included.
-    if(energy>=endf%mf23%ionization_energies(endf%mf23%n_ionization)) then
-       to=endf%mf23%n_ionization
-    else
-       to=binary_search_1d(endf%mf23%ionization_energies, energy, &
-            endf%mf23%n_ionization)
-    end if
-
     allocate(reaction_ids(2+pair_production_size+to))
-    allocate(ionization_cross_sections(to))
-
-    do i=1, to
-       r=linear_interpolation(endf%mf23%photo_ionization(endf%mf23% &
-            n_ionization-i+1)%records, energy, endf%mf23% &
-            photo_ionization(endf%mf23%n_ionization-i+1)%n, 1, 2)
-       total=total+r
-       ionization_cross_sections(i)=total
-    end do
-
     allocate(probabilities(2+pair_production_size+to))
 
     do i=1, 2
@@ -227,16 +246,19 @@ contains
        reaction_ids(i)=scattering_ids(i)
     end do
 
-    do i=1, pair_production_size
-       probabilities(i+2)=pair_production_cross_sections(i)/total
-       reaction_ids(i+2)=pair_production_ids(i)
-    end do
-
     do i=1, to
-       probabilities(i+2+pair_production_size)=ionization_cross_sections(i)/total
-       reaction_ids(i+2+pair_production_size)=i
+       probabilities(i+2)=ionization_cross_sections(i)/total
+       reaction_ids(i+2)=i
     end do
 
+    do i=1, pair_production_size
+
+       probabilities(i+2+to)=pair_production_cross_sections(i)/total
+       reaction_ids(i+2+to)=pair_production_ids(i)
+    end do
+
+    ! print *, probabilities
+    print *, energy, reaction_ids
   end subroutine calculate_probabilities
 
   subroutine create_cross_section_probability(this, endf, energy_min, energy_max)
@@ -252,11 +274,12 @@ contains
     allocate(this%pdf(n))
 
     do i=1, n
+       ! print *, this%energy_range(i)
        call calculate_probabilities(endf, this%energy_range(i), this%pdf(i)%pdf, this%pdf(i)%reaction_ids)
     end do
     ! id=get_reaction(5.55E5_8, this)
     id=get_reaction(7.4E3_8, this)
-    ! print *, id
+    print *, id
     ! id=get_reaction(i*delta_energy, this)
 
     ! do i=1, n-2
