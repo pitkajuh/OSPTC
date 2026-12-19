@@ -82,27 +82,24 @@ contains
     type(tape), intent(in) :: endf
     real(kind(1.d0)), intent(in) :: energy_min, energy_max, delta_energy
     real(kind(1.d0)) :: energy, ionization_energy
-    integer :: size, n, i, j, from, k
-    real(kind(1.d0)) :: e1(10)
+    integer :: size, n, i, j
     n=int((energy_max-energy_min)/delta_energy)
 
     if(energy_max>=energy_threshold_pair_elec) then
        size=4+endf%mf23%n_ionization
+       n=n+size
     else if(energy_max>=energy_threshold_pair_nuc) then
        size=3+endf%mf23%n_ionization
+       n=n+size-2
     else
        size=2+endf%mf23%n_ionization
+       n=n+size-2
     end if
-
-    n=n+size-1
 
     allocate(this%energy_range(n))
     j=1
     i=1
-    k=1
-
-
-    energy=k*delta_energy
+    energy=delta_energy
 
     do while(i<=endf%mf23%n_ionization)
        ionization_energy=endf%mf23%ionization_energies(i)
@@ -112,13 +109,10 @@ contains
           i=i+1
        else
           this%energy_range(j)=energy
-          energy=k*delta_energy
-          k=k+1
+          energy=energy+delta_energy
        end if
        j=j+1
     end do
-
-    print *, "from", j, energy, n
 
     if(energy_max>=energy_threshold_pair_nuc) then
        do while(energy<energy_threshold_pair_nuc)
@@ -131,8 +125,6 @@ contains
        j=j+1
        energy=energy+delta_energy
     end if
-
-    print *, "from", j, energy, n
 
     if(energy_max>=energy_threshold_pair_elec) then
        do while(energy<=energy_threshold_pair_elec)
@@ -148,7 +140,6 @@ contains
        j=j+1
     end do
 
-    print *, energy, size, n
     do i=1, n
        print *, i, this%energy_range(i)
     end do
@@ -160,7 +151,7 @@ contains
     real(kind(1.d0)), intent(in) :: energy
     real(kind(1.d0)), intent(inout), allocatable :: probabilities(:)
     integer, intent(inout), allocatable :: reaction_ids(:)
-    real(kind(1.d0)) :: r, total, random_value
+    real(kind(1.d0)) :: r, total
     integer, dimension(2) :: scattering_ids
     integer, dimension(2) :: pair_production_ids
     integer :: i, reaction_id, pair_production_size, to
@@ -244,7 +235,7 @@ contains
     type(cross_section_probability), intent(inout) :: this
     type(tape), intent(in) :: endf
     real(kind(1.d0)), intent(in) :: energy_min, energy_max
-    real(kind(1.d0)) :: delta_energy, energy
+    real(kind(1.d0)) :: delta_energy
     integer :: n, i, id
     delta_energy=1000.0_8
     this%delta_energy=delta_energy
