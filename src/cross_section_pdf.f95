@@ -82,14 +82,10 @@ contains
     type(tape), intent(in) :: endf
     real(kind(1.d0)), intent(in) :: energy_min, energy_max, delta_energy
     real(kind(1.d0)) :: energy, ionization_energy
-    integer :: size, n, i, j, n1, from, k
+    integer :: size, n, i, j, from, k
     real(kind(1.d0)) :: e1(10)
     n=int((energy_max-energy_min)/delta_energy)
-    allocate(this%energy_range(n))
-    j=1
-    i=1
-    k=1
-    n1=endf%mf23%n_ionization
+
     if(energy_max>=energy_threshold_pair_elec) then
        size=4+endf%mf23%n_ionization
     else if(energy_max>=energy_threshold_pair_nuc) then
@@ -98,9 +94,17 @@ contains
        size=2+endf%mf23%n_ionization
     end if
 
+    n=n+size-1
+
+    allocate(this%energy_range(n))
+    j=1
+    i=1
+    k=1
+
+
     energy=k*delta_energy
 
-    do while(i<=n1)
+    do while(i<=endf%mf23%n_ionization)
        ionization_energy=endf%mf23%ionization_energies(i)
 
        if(ionization_energy<energy) then
@@ -114,19 +118,39 @@ contains
        j=j+1
     end do
 
-    ! ! k=k+1
-    ! ! energy=k*delta_energy
-    ! j=k+i
+    print *, "from", j, energy, n
 
-    ! do while(j<=n)
-    !    energy=j*delta_energy
-    !    this%energy_range(j)=energy
-    !    j=j+1
-    ! end do
+    if(energy_max>=energy_threshold_pair_nuc) then
+       do while(energy<energy_threshold_pair_nuc)
+          this%energy_range(j)=energy
+          energy=energy+delta_energy
+          j=j+1
+       end do
 
-    print *, energy
-    do i=1, 20
-       print *, this%energy_range(i), size
+       this%energy_range(j)=energy_threshold_pair_nuc
+       j=j+1
+       energy=energy+delta_energy
+    end if
+
+    print *, "from", j, energy, n
+
+    if(energy_max>=energy_threshold_pair_elec) then
+       do while(energy<=energy_threshold_pair_elec)
+          this%energy_range(j)=energy
+          energy=energy+delta_energy
+          j=j+1
+       end do
+    end if
+
+    do while(energy<=energy_max)
+       this%energy_range(j)=energy
+       energy=energy+delta_energy
+       j=j+1
+    end do
+
+    print *, energy, size, n
+    do i=1, n
+       print *, i, this%energy_range(i)
     end do
 
   end subroutine create_energy_range
