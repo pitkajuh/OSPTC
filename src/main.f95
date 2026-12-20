@@ -71,7 +71,7 @@ program main
         new_time=d//time_start
         call execute_command_line("mkdir -p results/"//new_time)
         allocate(co_60 :: co_60_source)
-        co_60_source%activity=1E3
+        co_60_source%activity=1E4
         time_end=10
         end_clause=.false.
 

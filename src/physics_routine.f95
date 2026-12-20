@@ -13,7 +13,7 @@ contains
     integer :: i_left, i_middle, id, i, i_right
     type(probability_distribution) :: pdf_left, pdf_right
     real(kind(1.d0)), allocatable :: probabilities_left(:), probabilities_right(:)
-    real(kind(1.d0)) :: y_left, x_left, y_middle, x_middle, x_value, x_right, y_right
+    real(kind(1.d0)) :: y_left, y_right
     real(kind(1.d0)) :: random_value, value1
     id=0
     i_left=binary_search_1d(pr%energy_range, energy, size(pr%energy_range))
@@ -23,20 +23,12 @@ contains
     probabilities_left=pdf_left%pdf
     pdf_right=pr%pdf(i_right)
     probabilities_right=pdf_right%pdf
-
-    x_left=pr%energy_range(i_left)
-    x_right=pr%energy_range(i_right)
-    x_value=energy
-
     random_value=std_uniform_distribution()
 
     do i=1, size(probabilities_left)
        y_left=probabilities_left(i)
-       ! y_right=probabilities_right(i)
-       ! ! value1=interpolation_function(x_left, x_right, y_left,  y_right, x_value)
-       ! value1=0.5*(y_left+y_right)
-
-       value1=y_left
+       y_right=probabilities_right(i)
+       value1=0.5*(y_left+y_right)
 
        if(random_value<value1) then
           id=pdf_left%reaction_ids(i)
