@@ -11,6 +11,7 @@ program main
   use photon_type
   use results_type
   use post_processing
+  use geometry_reader
   implicit none
 
   character(len=32) :: arg
@@ -20,6 +21,7 @@ program main
   class(radionuclide), allocatable :: co_60_source
   logical :: end_clause
   class(cells), allocatable :: cell_all(:)
+  class(cells), allocatable :: sources(:)
   type(results), pointer :: statistics
   real(kind(1.d0)) :: x0, x1, y0, y1, z0, z1
   character(len=5) :: z
@@ -41,79 +43,82 @@ program main
      call get_command_argument(j, arg)
      select case(arg)
      case("run")
-        allocate(steel :: steel1)
-        call steel1%create()
-        allocate(nitrogen :: nitrogen1)
-        call nitrogen1%create()
 
-        allocate(cell_all(2))
+        call read_geometry(cell_all)
 
-        allocate(cell_box_3d::cell_all(1)%cell_array)
-        select type(cell_array=>cell_all(1)%cell_array)
-        class is(cell_box_3d)
-           ! cell_array%name="source"
-           cell_array%cell_material=>steel1
-           ! cell_array%cell_material=>nitrogen1
-           call cell_array%create(-0.05_8, 0.05_8, -0.05_8, 0.05_8, -0.05_8, 0.05_8)
-        end select
+        ! allocate(steel :: steel1)
+        ! call steel1%create()
+        ! allocate(nitrogen :: nitrogen1)
+        ! call nitrogen1%create()
 
-        allocate(cell_cylinder_truncated_z::cell_all(2)%cell_array)
-        select type(cell_array=>cell_all(2)%cell_array)
-        class is(cell_cylinder_truncated_z)
-           ! cell_array%name="outside"
-           cell_array%cell_material=>nitrogen1
-           ! cell_array%cell_material=>steel1
-           call cell_array%create(1.0_8, -1.0_8, 1.0_8, 0.0_8, 0.0_8, 0.0_8)
-        end select
+        ! allocate(cell_all(2))
 
-        ! Create a directory for results
-        call date_and_time(d, time_start, z)
-        new_time=d//time_start
-        call execute_command_line("mkdir -p results/"//new_time)
-        allocate(co_60 :: co_60_source)
-        co_60_source%activity=1E4
-        time_end=10
-        end_clause=.false.
+        ! allocate(cell_box_3d::cell_all(1)%cell_array)
+        ! select type(cell_array=>cell_all(1)%cell_array)
+        ! class is(cell_box_3d)
+        !    ! cell_array%name="source"
+        !    cell_array%cell_material=>steel1
+        !    ! cell_array%cell_material=>nitrogen1
+        !    call cell_array%create(-0.05_8, 0.05_8, -0.05_8, 0.05_8, -0.05_8, 0.05_8)
+        ! end select
 
-        !$omp parallel private(ph, end_clause, current_photon, statistics)
-        !$omp do
-        do second=1, time_end
-           allocate(statistics)
-           statistics%energy=-1.0_8
+        ! allocate(cell_cylinder_truncated_z::cell_all(2)%cell_array)
+        ! select type(cell_array=>cell_all(2)%cell_array)
+        ! class is(cell_cylinder_truncated_z)
+        !    ! cell_array%name="outside"
+        !    cell_array%cell_material=>nitrogen1
+        !    ! cell_array%cell_material=>steel1
+        !    call cell_array%create(1.0_8, -1.0_8, 1.0_8, 0.0_8, 0.0_8, 0.0_8)
+        ! end select
 
-           do i=1, co_60_source%activity
-              allocate(ph)
-              call co_60_source%pdf(ph)
-              ph%id=1
-              ph%origin=cell_all(1)%cell_array%random_initial_position()
+        ! ! Create a directory for results
+        ! call date_and_time(d, time_start, z)
+        ! new_time=d//time_start
+        ! call execute_command_line("mkdir -p results/"//new_time)
+        ! allocate(co_60 :: co_60_source)
+        ! co_60_source%activity=1E4
+        ! time_end=10
+        ! end_clause=.false.
 
-              ph%next_photon=>null()
-              current_photon=>ph
+        ! !$omp parallel private(ph, end_clause, current_photon, statistics)
+        ! !$omp do
+        ! do second=1, time_end
+        !    allocate(statistics)
+        !    statistics%energy=-1.0_8
 
-              do while(associated(current_photon))
-                 end_clause=surface_tracking(cell_all, current_photon, statistics)
+        !    do i=1, co_60_source%activity
+        !       allocate(ph)
+        !       call co_60_source%pdf(ph)
+        !       ph%id=1
+        !       ph%origin=cell_all(1)%cell_array%random_initial_position()
 
-                 if(end_clause .eqv. .false.) then
-                    cycle
-                 else if(end_clause .eqv. .true.) then
-                    if(associated(current_photon)) then
-                       deallocate(current_photon)
-                    end if
-                    exit
-                 end if
-                 current_photon=>current_photon%next_photon
-              end do
-           end do
+        !       ph%next_photon=>null()
+        !       current_photon=>ph
 
-           call write_results(statistics, second, new_time)
+        !       do while(associated(current_photon))
+        !          end_clause=surface_tracking(cell_all, current_photon, statistics)
 
-        end do
-        !$omp end do
-        !$omp end parallel
+        !          if(end_clause .eqv. .false.) then
+        !             cycle
+        !          else if(end_clause .eqv. .true.) then
+        !             if(associated(current_photon)) then
+        !                deallocate(current_photon)
+        !             end if
+        !             exit
+        !          end if
+        !          current_photon=>current_photon%next_photon
+        !       end do
+        !    end do
+
+        !    call write_results(statistics, second, new_time)
+
+        ! end do
+        ! !$omp end do
+        ! !$omp end parallel
 
 
-        print *, "SIMULATION END"
-        print *, "ACCUMULATED DOSE", cell_all(1)%cell_array%get_dose(), cell_all(2)%cell_array%get_dose()
+        ! print *, "SIMULATION END"
+        ! print *, "ACCUMULATED DOSE", cell_all(1)%cell_array%get_dose(), cell_all(2)%cell_array%get_dose()
 
 
 
@@ -140,19 +145,22 @@ program main
         ! !    ! ! print *, cell_all(i)%cell_array%cell_test(new_location)
         ! end do
 
-        print *, "delete source"
-        deallocate(co_60_source)
 
-        print *, "del cells"
-        deallocate(cell_all)
 
-        print *, "del steel1"
-        call clear_material(steel1)
-        deallocate(steel1)
 
-        print *, "del nitrogen1"
-        call clear_material(nitrogen1)
-        deallocate(nitrogen1)
+        ! print *, "delete source"
+        ! deallocate(co_60_source)
+
+        ! print *, "del cells"
+        ! deallocate(cell_all)
+
+        ! print *, "del steel1"
+        ! call clear_material(steel1)
+        ! deallocate(steel1)
+
+        ! print *, "del nitrogen1"
+        ! call clear_material(nitrogen1)
+        ! deallocate(nitrogen1)
         exit
      case("postproc")
         print *, "Starting post processing"
