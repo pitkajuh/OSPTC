@@ -11,8 +11,8 @@ module cell_type
   type, abstract :: cell
      character :: name
      real(kind(1.d0)) :: accumulated_energy, volume, mass
-     class(material), pointer:: cell_material
-     class(radionuclide), pointer :: source_radionuclide
+     class(material), pointer:: cell_material=>null()
+     class(radionuclide), pointer :: source_radionuclide=>null()
    contains
      procedure(create_cell_test), deferred :: cell_test
      procedure(create_cell_distance), deferred :: cell_distance

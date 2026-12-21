@@ -26,7 +26,6 @@ contains
     integer, allocatable :: created_materials(:)
     integer :: ii, activity, io, isotope, n_cells, geometry, material1, n_sources, i, j, n_materials, k, material_i
     real(kind(1.d0)) :: x0, x1, y0, y1, z0, z1
-    class(material), pointer :: steel1, nitrogen1
     class(material), pointer :: material_temp
     class(radionuclide), pointer :: source, temp_source
 
@@ -132,8 +131,8 @@ contains
        i=i+1
 
     end do
-
     close(ii)
+
   end subroutine read_geometry
 
 end module geometry_reader

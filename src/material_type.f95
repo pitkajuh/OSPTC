@@ -149,7 +149,8 @@ contains
     call read_tape(this%endf, 'cross-sections/photoat-053_I_000.endf', 53)
     this%n=48
     allocate(this%mu(3, 48))
-    ! call get_ionization_energies(this)
+    call get_ionization_energies(this)
+
     ! Energy (MeV), μ/ρ (cm2/g), μ_en/ρ (cm2/g)
     this%mu=reshape([1.00000E+03,9.096E+03,9.078E+03,&
          1.03542E+03,8.465E+03,8.448E+03,1.07210E+03,7.863E+03,7.847E+03,&
@@ -188,6 +189,7 @@ contains
     this%n=39
     allocate(this%mu(3, 39))
     call get_ionization_energies(this)
+
     ! Energy (MeV), μ/ρ (cm2/g), μ_en/ρ (cm2/g)
     this%mu=reshape([1.00000E+03,6.542E+02,6.522E+02,&
          1.03542E+03,5.960E+02,5.941E+02,1.07210E+03,5.429E+02,5.410E+02,&
@@ -221,6 +223,7 @@ contains
     this%n=38
     allocate(this%mu(3, 38))
     call get_ionization_energies(this)
+
     ! Energy (MeV), μ/ρ (cm2/g), μ_en/ρ (cm2/g)
     this%mu=reshape([1.00000E+03,5.869E+03,5.860E+03,&
          1.50000E+03,2.096E+03,2.091E+03,2.00000E+03,9.860E+02,9.824E+02,&
@@ -252,8 +255,8 @@ contains
     print *, "Create nitrogen"
     call read_tape(this%endf, 'cross-sections/photoat-007_N_000.endf', 7)
     this%n=36
-    call get_ionization_energies(this)
     allocate(this%mu(3, 36))
+    call get_ionization_energies(this)
 
     ! Energy (MeV), μ/ρ (cm2/g), μ_en/ρ (cm2/g)
     this%mu=reshape([1.00000E-03,3.311E+03,3.306E+03,&
@@ -286,7 +289,7 @@ contains
     call read_tape(this%endf, 'cross-sections/photoat-001_H_000.endf', 1)
     this%n=36
     allocate(this%mu(3, 36))
-    ! call get_ionization_energies(this)
+    call get_ionization_energies(this)
 
     ! Energy (MeV), μ/ρ (cm2/g), μ_en/ρ (cm2/g)
     this%mu=reshape([1.00000E-03,7.217E+00,6.820E+00,&

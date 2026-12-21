@@ -1,7 +1,7 @@
 module section_type
   implicit none
 
-  type, abstract :: section
+  type :: section
      real(kind(1.d0)), dimension(6, 3) :: header
      real(kind(1.d0)), allocatable :: records(:, :)
      integer :: n
@@ -9,42 +9,18 @@ module section_type
      procedure, public :: read_section_header
      procedure, public :: read_section
      procedure, public :: skip_section
-     procedure, public :: section_destructor
+     final :: section_destructor
   end type section
-
-  ! MF23
-
-  type, extends(section) :: section_coherent_scattering
-  end type section_coherent_scattering
-
-  type, extends(section) :: section_incoherent_scattering
-  end type section_incoherent_scattering
-
-  type, extends(section) :: section_pair_formation
-  end type section_pair_formation
-
-  type, extends(section) :: section_photo_ionization
-  end type section_photo_ionization
-
-  ! MF27
-
-  type, extends(section) :: section_coherent_factor
-  end type section_coherent_factor
-
-  type, extends(section) :: section_incoherent_function
-  end type section_incoherent_function
-
-  type, extends(section) :: section_imaginary_factor
-  end type section_imaginary_factor
-
-  type, extends(section) :: section_real_factor
-  end type section_real_factor
 
 contains
 
   subroutine section_destructor(this)
-    class(section), intent(inout) :: this
-    deallocate(this%records)
+    type(section), intent(inout) :: this
+
+    if(allocated(this%records)) then
+       deallocate(this%records)
+    end if
+
   end subroutine section_destructor
 
   subroutine skip_section(this, z, ios)

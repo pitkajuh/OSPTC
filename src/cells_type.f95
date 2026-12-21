@@ -17,14 +17,13 @@ contains
 
     print *, "DESTROY"
     if(associated(this%cell_array%cell_material)) then
+       deallocate(this%cell_array%cell_material%mu)
        deallocate(this%cell_array%cell_material)
     end if
 
     if(associated(this%cell_array%source_radionuclide)) then
        deallocate(this%cell_array%source_radionuclide)
     end if
-
-
 
   end subroutine destructor
 

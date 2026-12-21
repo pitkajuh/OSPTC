@@ -26,11 +26,11 @@ module file_type
   end interface
 
   type, extends(file) :: MF23
-     type(section_coherent_scattering) :: coherent_scattering
-     type(section_incoherent_scattering) :: incoherent_scattering
-     type(section_pair_formation) :: pair_formation_elec
-     type(section_pair_formation) :: pair_formation_nuc
-     type(section_photo_ionization), allocatable :: photo_ionization(:)
+     type(section) :: coherent_scattering
+     type(section) :: incoherent_scattering
+     type(section) :: pair_formation_elec
+     type(section) :: pair_formation_nuc
+     type(section), allocatable :: photo_ionization(:)
      real(kind(1.d0)), allocatable :: ionization_energies(:)
    contains
      procedure, pass :: create => create_mf23
@@ -38,10 +38,10 @@ module file_type
   end type MF23
 
   type, extends(file) :: MF27
-     type(section_coherent_factor) :: coherent_factor
-     type(section_incoherent_function) :: incoherent_function
-     type(section_imaginary_factor) :: imaginary_factor
-     type(section_real_factor) :: real_factor
+     type(section) :: coherent_factor
+     type(section) :: incoherent_function
+     type(section) :: imaginary_factor
+     type(section) :: real_factor
    contains
      procedure, pass :: create => create_mf27
      procedure, pass :: file_clear => clear_mf27
