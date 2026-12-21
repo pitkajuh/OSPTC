@@ -7,7 +7,6 @@ module file_type
      integer :: n_ionization
    contains
      procedure(create_file), deferred :: create
-     procedure(file_destructor), deferred :: file_clear
   end type file
 
   abstract interface
@@ -17,12 +16,6 @@ module file_type
        integer, intent(in) :: z
        integer, intent(inout) :: ios, n
      end subroutine create_file
-
-     subroutine file_destructor(this)
-       import file
-       class(file), intent(inout):: this
-       integer :: i
-     end subroutine file_destructor
   end interface
 
   type, extends(file) :: MF23
@@ -34,7 +27,7 @@ module file_type
      real(kind(1.d0)), allocatable :: ionization_energies(:)
    contains
      procedure, pass :: create => create_mf23
-     procedure, pass :: file_clear => clear_mf23
+     final :: destructor_mf23
   end type MF23
 
   type, extends(file) :: MF27
@@ -44,21 +37,21 @@ module file_type
      type(section) :: real_factor
    contains
      procedure, pass :: create => create_mf27
-     procedure, pass :: file_clear => clear_mf27
+     final :: destructor_mf27
   end type MF27
 
 contains
 
-  subroutine clear_mf27(this)
-    class(MF27), intent(inout) :: this
+  subroutine destructor_mf27(this)
+    type(MF27), intent(inout) :: this
     call section_destructor(this%coherent_factor)
     call section_destructor(this%incoherent_function)
     call section_destructor(this%imaginary_factor)
     call section_destructor(this%real_factor)
-  end subroutine clear_mf27
+  end subroutine destructor_mf27
 
-  subroutine clear_mf23(this)
-    class(MF23), intent(inout) :: this
+  subroutine destructor_mf23(this)
+    type(MF23), intent(inout) :: this
     integer :: i
     call section_destructor(this%coherent_scattering)
     call section_destructor(this%incoherent_scattering)
@@ -70,7 +63,7 @@ contains
     end do
 
     deallocate(this%ionization_energies)
-  end subroutine clear_mf23
+  end subroutine destructor_mf23
 
   subroutine create_mf23(this, z, ios, n)
     class(MF23), intent(inout) :: this

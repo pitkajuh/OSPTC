@@ -74,7 +74,7 @@ contains
   subroutine clear_material(this)
     class(material), intent(inout) :: this
     deallocate(this%mu)
-    call clear_tape(this%endf)
+    call destructor_tape(this%endf)
   end subroutine clear_material
 
   subroutine get_ionization_energies(this)

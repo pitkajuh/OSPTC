@@ -14,15 +14,17 @@ module tape_type
      integer :: n, n_coherent, n_incoherent
      type(MF23) :: mf23
      type(MF27) :: mf27
+   contains
+     final :: destructor_tape
   end type tape
 
 contains
 
-  subroutine clear_tape(this)
+  subroutine destructor_tape(this)
     type(tape), intent(inout) :: this
-    call clear_mf23(this%mf23)
-    call clear_mf27(this%mf27)
-  end subroutine clear_tape
+    call destructor_mf23(this%mf23)
+    call destructor_mf27(this%mf27)
+  end subroutine destructor_tape
 
   subroutine read_tape(this, tape_name, z)
     type(tape), intent(inout) :: this
