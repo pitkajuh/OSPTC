@@ -16,9 +16,9 @@ program main
 
   character(len=32) :: arg
   integer :: i, second, time_end, j, k, stat, io
-  class(material), pointer :: steel1, nitrogen1
+  ! class(material), pointer :: steel1, nitrogen1
   type(photon), pointer :: current_photon, ph
-  class(radionuclide), allocatable :: co_60_source
+  ! class(radionuclide), allocatable :: co_60_source
   logical :: end_clause
   class(cells), allocatable :: cell_all(:)
   integer, allocatable :: sources(:)
@@ -29,7 +29,7 @@ program main
   character(len=8) :: d
   character(len=14) :: new_time
   character(len=32) :: results_directory
-  integer :: file_name
+  integer :: file_name, source_id
   !class(material), pointer :: steel2
   ! allocate(steel :: steel2)
   ! call steel2%create()
@@ -75,48 +75,52 @@ program main
         call date_and_time(d, time_start, z)
         new_time=d//time_start
         call execute_command_line("mkdir -p results/"//new_time)
-        allocate(co_60 :: co_60_source)
-        co_60_source%activity=1E4
+        ! allocate(co_60 :: co_60_source)
+        ! co_60_source%activity=1E4
         time_end=10
         end_clause=.false.
+        k=1
 
-        ! do while k<size(sources)
-        !$omp parallel private(ph, end_clause, current_photon, statistics)
-        !$omp do
-        do second=1, time_end
-           allocate(statistics)
-           statistics%energy=-1.0_8
+        do while(k<=size(sources))
+           source_id=sources(k)
+           !$omp parallel private(ph, end_clause, current_photon, statistics)
+           !$omp do
+           do second=1, time_end
+              allocate(statistics)
+              statistics%energy=-1.0_8
 
-           do i=1, co_60_source%activity
-              allocate(ph)
-              call co_60_source%pdf(ph)
-              ph%id=1
-              ph%origin=cell_all(1)%cell_array%random_initial_position()
+              do i=1, cell_all(source_id)%cell_array%source_radionuclide%activity
+                 allocate(ph)
+                 ! call co_60_source%pdf(ph)
+                 call cell_all(source_id)%cell_array%source_radionuclide%pdf(ph)
+                 ph%id=1
+                 ph%origin=cell_all(source_id)%cell_array%random_initial_position()
 
-              ph%next_photon=>null()
-              current_photon=>ph
+                 ph%next_photon=>null()
+                 current_photon=>ph
 
-              do while(associated(current_photon))
-                 end_clause=surface_tracking(cell_all, current_photon, statistics)
+                 do while(associated(current_photon))
+                    end_clause=surface_tracking(cell_all, current_photon, statistics)
 
-                 if(end_clause .eqv. .false.) then
-                    cycle
-                 else if(end_clause .eqv. .true.) then
-                    if(associated(current_photon)) then
-                       deallocate(current_photon)
+                    if(end_clause .eqv. .false.) then
+                       cycle
+                    else if(end_clause .eqv. .true.) then
+                       if(associated(current_photon)) then
+                          deallocate(current_photon)
+                       end if
+                       exit
                     end if
-                    exit
-                 end if
-                 current_photon=>current_photon%next_photon
+                    current_photon=>current_photon%next_photon
+                 end do
               end do
+
+              call write_results(statistics, second, new_time)
+
            end do
-
-           call write_results(statistics, second, new_time)
-
+           !$omp end do
+           !$omp end parallel
+           k=k+1
         end do
-        !$omp end do
-        !$omp end parallel
-
 
         print *, "SIMULATION END"
         print *, "ACCUMULATED DOSE", cell_all(1)%cell_array%get_dose(), cell_all(2)%cell_array%get_dose()

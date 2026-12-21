@@ -34,11 +34,11 @@ contains
        select case(isotope)
        case(27060)
           if(associated(source)) then
-             temp_source=>source
-          else
              allocate(co_60 :: source)
              source%activity=activity
           end if
+
+          temp_source=>source
        case default
        end select
 
