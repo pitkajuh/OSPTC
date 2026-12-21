@@ -16,9 +16,7 @@ program main
 
   character(len=32) :: arg
   integer :: i, second, time_end, j, k, stat, io
-  ! class(material), pointer :: steel1, nitrogen1
   type(photon), pointer :: current_photon, ph
-  ! class(radionuclide), allocatable :: co_60_source
   logical :: end_clause
   class(cells), allocatable :: cell_all(:)
   integer, allocatable :: sources(:)
@@ -30,14 +28,6 @@ program main
   character(len=14) :: new_time
   character(len=32) :: results_directory
   integer :: file_name, source_id
-  !class(material), pointer :: steel2
-  ! allocate(steel :: steel2)
-  ! call steel2%create()
-  ! call clear_material(steel2)
-  ! deallocate(steel2)
-
-
-  ! call random_seed()
 
   do j=1, command_argument_count()
      call get_command_argument(j, arg)
@@ -46,37 +36,11 @@ program main
      case("run")
         call read_geometry(cell_all, sources)
 
-        ! allocate(steel :: steel1)
-        ! call steel1%create()
-        ! allocate(nitrogen :: nitrogen1)
-        ! call nitrogen1%create()
-
-        ! allocate(cell_all(2))
-
-        ! allocate(cell_box_3d::cell_all(1)%cell_array)
-        ! select type(cell_array=>cell_all(1)%cell_array)
-        ! class is(cell_box_3d)
-        !    ! cell_array%name="source"
-        !    cell_array%cell_material=>steel1
-        !    ! cell_array%cell_material=>nitrogen1
-        !    call cell_array%create(-0.05_8, 0.05_8, -0.05_8, 0.05_8, -0.05_8, 0.05_8)
-        ! end select
-
-        ! allocate(cell_cylinder_truncated_z::cell_all(2)%cell_array)
-        ! select type(cell_array=>cell_all(2)%cell_array)
-        ! class is(cell_cylinder_truncated_z)
-        !    ! cell_array%name="outside"
-        !    cell_array%cell_material=>nitrogen1
-        !    ! cell_array%cell_material=>steel1
-        !    call cell_array%create(1.0_8, -1.0_8, 1.0_8, 0.0_8, 0.0_8, 0.0_8)
-        ! end select
-
         ! Create a directory for results
         call date_and_time(d, time_start, z)
         new_time=d//time_start
         call execute_command_line("mkdir -p results/"//new_time)
-        ! allocate(co_60 :: co_60_source)
-        ! co_60_source%activity=1E4
+
         time_end=10
         end_clause=.false.
         k=1
@@ -91,7 +55,6 @@ program main
 
               do i=1, cell_all(source_id)%cell_array%source_radionuclide%activity
                  allocate(ph)
-                 ! call co_60_source%pdf(ph)
                  call cell_all(source_id)%cell_array%source_radionuclide%pdf(ph)
                  ph%id=1
                  ph%origin=cell_all(source_id)%cell_array%random_initial_position()
