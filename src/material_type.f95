@@ -14,7 +14,7 @@ module material_type
      integer :: id
      real(kind(1.d0)) :: density
      real(kind(1.d0)), allocatable :: mu(:, :)
-     type(tape), allocatable :: endf
+     type(tape) :: endf
    contains
      procedure(create_intf), deferred :: create
      procedure, public :: clear_material
@@ -111,7 +111,6 @@ contains
     this%density=7.874
     this%id=26
     print *, "Create steel"
-    allocate(this%endf)
     call read_tape(this%endf, 'cross-sections/photoat-026_Fe_000.endf', 26)
     this%n=37
     allocate(this%mu(3, 37))
@@ -147,7 +146,6 @@ contains
     this%density=4.930
     this%id=53
     print *, "Create iodine"
-    allocate(this%endf)
     call read_tape(this%endf, 'cross-sections/photoat-053_I_000.endf', 53)
     this%n=48
     allocate(this%mu(3, 48))
@@ -187,7 +185,6 @@ contains
     this%density=9.710E-01
     this%id=11
     print *, "Create sodium"
-    allocate(this%endf)
     call read_tape(this%endf, 'cross-sections/photoat-011_Na_000.endf', 11)
     this%n=39
     allocate(this%mu(3, 39))
@@ -222,7 +219,6 @@ contains
     this%density=4.540
     this%id=22
     print*, "Create titanium"
-    allocate(this%endf)
     call read_tape(this%endf, 'cross-sections/photoat-022_Ti_000.endf', 22)
     this%n=38
     allocate(this%mu(3, 38))
@@ -257,7 +253,6 @@ contains
     this%density=1.165E-03
     this%id=7
     print *, "Create nitrogen"
-    allocate(this%endf)
     call read_tape(this%endf, 'cross-sections/photoat-007_N_000.endf', 7)
     this%n=36
     allocate(this%mu(3, 36))
@@ -291,7 +286,6 @@ contains
     this%density=8.375E-05
     this%id=1
     print *, "Create hydrogen"
-    allocate(this%endf)
     call read_tape(this%endf, 'cross-sections/photoat-001_H_000.endf', 1)
     this%n=36
     allocate(this%mu(3, 36))
@@ -325,7 +319,6 @@ contains
     this%density=1.332E-03
     this%id=8
     print *, "Create oxygen"
-    allocate(this%endf)
     call read_tape(this%endf, 'cross-sections/photoat-008_O_000.endf', 8)
     this%n=36
     allocate(this%mu(3, 36))
