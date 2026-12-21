@@ -19,6 +19,7 @@ program main
   type(photon), pointer :: current_photon, ph
   logical :: end_clause
   class(cells), allocatable :: cell_all(:)
+  class(materials), allocatable :: materials_all(:)
   integer, allocatable :: sources(:)
   type(results), pointer :: statistics
   real(kind(1.d0)) :: x0, x1, y0, y1, z0, z1
@@ -34,7 +35,7 @@ program main
 
      select case(arg)
      case("run")
-        call read_geometry(cell_all, sources)
+        call read_geometry(cell_all, sources, materials_all)
 
         ! Create a directory for results
         call date_and_time(d, time_start, z)

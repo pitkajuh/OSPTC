@@ -5,8 +5,13 @@ module material_type
   use constants, only: meters_per_centimeter
   implicit none
 
+  type :: materials
+     class(material), allocatable :: material_array
+  end type materials
+
   type, abstract :: material
      integer :: n
+     integer :: id
      real(kind(1.d0)) :: density
      real(kind(1.d0)), allocatable :: mu(:, :)
      type(tape) :: endf
@@ -104,6 +109,7 @@ contains
   subroutine create_steel(this)
     class(steel), intent(inout) :: this
     this%density=7.874
+    this%id=26
     print *, "Create steel"
     call read_tape(this%endf, 'cross-sections/photoat-026_Fe_000.endf', 26)
     this%n=37
@@ -138,6 +144,7 @@ contains
   subroutine create_iodine(this)
     class(iodine), intent(inout) :: this
     this%density=4.930
+    this%id=53
     print *, "Create iodine"
     call read_tape(this%endf, 'cross-sections/photoat-053_I_000.endf', 53)
     this%n=48
@@ -175,6 +182,7 @@ contains
   subroutine create_sodium(this)
     class(sodium),intent(inout) :: this
     this%density=9.710E-01
+    this%id=11
     print *, "Create sodium"
     call read_tape(this%endf, 'cross-sections/photoat-011_Na_000.endf', 11)
     this%n=39
@@ -207,6 +215,7 @@ contains
   subroutine create_titanium(this)
     class(titanium), intent(inout) :: this
     this%density=4.540
+    this%id=22
     print*, "Create titanium"
     call read_tape(this%endf, 'cross-sections/photoat-022_Ti_000.endf', 22)
     this%n=38
@@ -239,6 +248,7 @@ contains
   subroutine create_nitrogen(this)
     class(nitrogen), intent(inout) :: this
     this%density=1.165E-03
+    this%id=7
     print *, "Create nitrogen"
     call read_tape(this%endf, 'cross-sections/photoat-007_N_000.endf', 7)
     this%n=36
@@ -271,6 +281,7 @@ contains
   subroutine create_hydrogen(this)
     class(hydrogen), intent(inout) :: this
     this%density=8.375E-05
+    this%id=1
     print *, "Create hydrogen"
     call read_tape(this%endf, 'cross-sections/photoat-001_H_000.endf', 1)
     this%n=36
@@ -303,6 +314,7 @@ contains
   subroutine create_oxygen(this)
     class(oxygen), intent(inout) :: this
     this%density=1.332E-03
+    this%id=8
     print *, "Create oxygen"
     call read_tape(this%endf, 'cross-sections/photoat-008_O_000.endf', 8)
     this%n=36

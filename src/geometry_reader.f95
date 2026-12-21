@@ -6,26 +6,46 @@ module geometry_reader
 
 contains
 
-  subroutine read_geometry(cell_all, sources)
+  function material_created(materials_ids, id) result(index)
+    integer, allocatable, intent(in) :: materials_ids(:)
+    integer, intent(in) :: id
+    integer :: index, i
+    index=0
+
+    do i=1, size(materials_ids)
+       if(id==materials_ids(i)) then
+          index=i
+       end if
+    end do
+
+  end function material_created
+
+  subroutine read_geometry(cell_all, sources, materials_all)
     class(cells), allocatable, intent(inout) :: cell_all(:)
+    class(materials), allocatable, target :: materials_all(:)
     integer, allocatable :: sources(:)
-    integer :: ii, activity, io, isotope, n_cells, geometry, material1, n_sources, i, j
+    integer, allocatable :: created_materials(:)
+    integer :: ii, activity, io, isotope, n_cells, geometry, material1, n_sources, i, j, n_materials, k, material_i
     real(kind(1.d0)) :: x0, x1, y0, y1, z0, z1
-    class(material), pointer :: steel1, nitrogen1, material_temp
+    class(material), pointer :: steel1, nitrogen1
+    class(material), pointer :: material_temp
     class(radionuclide), pointer :: source, temp_source
 
     n_sources=0
     i=1
     j=1
+    k=1
     open(newunit=ii, file="geometry.txt", status="old", action="read")
 
     do
-       read(ii, *, iostat=io) n_cells, n_sources
+       read(ii, *, iostat=io) n_cells, n_sources, n_materials
        exit
     end do
 
     allocate(cell_all(n_cells))
     allocate(sources(n_sources))
+    allocate(materials_all(n_materials))
+    allocate(created_materials(n_materials))
 
     do
        read(ii, *, iostat=io) geometry, x0, x1, y0, y1, z0, z1, material1, isotope, activity
@@ -43,19 +63,38 @@ contains
        end select
 
        select case(material1)
-       case(11)
-          if(associated(steel1)) then
-             allocate(steel :: steel1)
-             call steel1%create()
+       case(26)
+          material_i=material_created(created_materials, 26)
+
+          if(material_i==0) then
+             allocate(steel::materials_all(k)%material_array)
+             select type(material_array=>materials_all(k)%material_array)
+             class is(steel)
+                call materials_all(k)%material_array%create()
+             end select
+             material_temp=>materials_all(k)%material_array
+             k=k+1
+          else
+             material_temp=>materials_all(material_i)%material_array
           end if
-          material_temp=>steel1
-       case(22)
-          if(associated(nitrogen1)) then
-             allocate(nitrogen :: nitrogen1)
-             call nitrogen1%create()
+
+       case(7)
+          material_i=material_created(created_materials, 7)
+
+          if(material_i==0) then
+             allocate(nitrogen::materials_all(k)%material_array)
+             select type(material_array=>materials_all(k)%material_array)
+             class is(nitrogen)
+                call materials_all(k)%material_array%create()
+             end select
+             material_temp=>materials_all(k)%material_array
+             k=k+1
+          else
+             material_temp=>materials_all(material_i)%material_array
           end if
-          material_temp=>nitrogen1
        case default
+          print *, "Unknown material:", material1
+          error stop
        end select
 
        select case(geometry)
@@ -63,7 +102,6 @@ contains
           allocate(cell_box_3d::cell_all(i)%cell_array)
           select type(cell_array=>cell_all(i)%cell_array)
           class is(cell_box_3d)
-
              cell_array%cell_material=>material_temp
              call cell_array%create(x0, x1, y0, y1, z0, z1)
           end select
