@@ -12,11 +12,9 @@ contains
     integer :: index, i
     index=0
 
-    do i=1, size(materials_ids)
-       if(id==materials_ids(i)) then
-          index=i
-       end if
-    end do
+    if(allocated(materials_ids)) then
+       index=findloc(materials_ids, id, dim=1)
+    end if
 
   end function material_created
 
@@ -35,6 +33,7 @@ contains
     i=1
     j=1
     k=1
+    material_i=0
     open(newunit=ii, file="geometry.txt", status="old", action="read")
 
     do
@@ -42,10 +41,12 @@ contains
        exit
     end do
 
+    source=>null()
     allocate(cell_all(n_cells))
     allocate(sources(n_sources))
     allocate(materials_all(n_materials))
     allocate(created_materials(n_materials))
+    created_materials=[0]
 
     do
        read(ii, *, iostat=io) geometry, x0, x1, y0, y1, z0, z1, material1, isotope, activity
