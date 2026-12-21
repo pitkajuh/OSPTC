@@ -12,6 +12,7 @@ program main
   use results_type
   use post_processing
   use geometry_reader
+  use cells_type
   implicit none
 
   character(len=32) :: arg

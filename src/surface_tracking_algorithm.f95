@@ -1,6 +1,6 @@
 module surface_tracking_algorithm
   use photon_type
-  use cell_type
+  use cells_type
   use results_type
   use physics_routine
   implicit none

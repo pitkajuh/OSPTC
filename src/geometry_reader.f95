@@ -2,6 +2,7 @@ module geometry_reader
   use material_type
   use cell_type
   use radionuclide_type
+  use cells_type
   implicit none
 
 contains
@@ -60,7 +61,11 @@ contains
           end if
 
           temp_source=>source
+       case(0)
+          ! Do nothing. Value 0 means that the cell is not a radioactive source.
        case default
+          print *, "Unknown isotope:", isotope
+          error stop
        end select
 
        select case(material1)

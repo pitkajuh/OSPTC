@@ -8,10 +8,6 @@ module cell_type
   use constants, only: elementary_charge, pi
   implicit none
 
-  type :: cells
-     class(cell), allocatable :: cell_array
-  end type cells
-
   type, abstract :: cell
      character :: name
      real(kind(1.d0)) :: accumulated_energy, volume, mass
@@ -231,23 +227,5 @@ contains
     result1%y=radial*sin(azimuthal_angle)
     result1%z=this%wallz_negative%v+(this%wallz_positive%v-this%wallz_negative%v)*std_uniform_distribution()
   end function cell_initial_position_cylinder_z
-
-  function cell_search(cell_list, n, mfp) result(cell_index)
-    class(cells), intent(inout), allocatable :: cell_list(:)
-    type(coordinate), intent(in) :: mfp
-    integer, intent(in) :: n
-    integer :: i, cell_index
-    logical :: cell_hit
-    cell_index=0
-
-    do i=1, n
-       cell_hit=cell_list(i)%cell_array%cell_test(mfp)
-
-       if(cell_hit .eqv. .true.) then
-          cell_index=i
-          exit
-       end if
-    end do
-  end function cell_search
 
 end module cell_type
