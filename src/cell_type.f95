@@ -4,6 +4,7 @@ module cell_type
   use surface_type
   use material_type
   use photon_type
+  use radionuclide_type
   use constants, only: elementary_charge, pi
   implicit none
 
@@ -15,6 +16,7 @@ module cell_type
      character :: name
      real(kind(1.d0)) :: accumulated_energy, volume, mass
      class(material), pointer:: cell_material
+     class(radionuclide), pointer :: source_radionuclide
    contains
      procedure(create_cell_test), deferred :: cell_test
      procedure(create_cell_distance), deferred :: cell_distance

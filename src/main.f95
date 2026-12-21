@@ -21,7 +21,7 @@ program main
   class(radionuclide), allocatable :: co_60_source
   logical :: end_clause
   class(cells), allocatable :: cell_all(:)
-  class(cells), allocatable :: sources(:)
+  integer, allocatable :: sources(:)
   type(results), pointer :: statistics
   real(kind(1.d0)) :: x0, x1, y0, y1, z0, z1
   character(len=5) :: z
@@ -41,10 +41,10 @@ program main
 
   do j=1, command_argument_count()
      call get_command_argument(j, arg)
+
      select case(arg)
      case("run")
-
-        call read_geometry(cell_all)
+        call read_geometry(cell_all, sources)
 
         ! allocate(steel :: steel1)
         ! call steel1%create()
@@ -71,54 +71,55 @@ program main
         !    call cell_array%create(1.0_8, -1.0_8, 1.0_8, 0.0_8, 0.0_8, 0.0_8)
         ! end select
 
-        ! ! Create a directory for results
-        ! call date_and_time(d, time_start, z)
-        ! new_time=d//time_start
-        ! call execute_command_line("mkdir -p results/"//new_time)
-        ! allocate(co_60 :: co_60_source)
-        ! co_60_source%activity=1E4
-        ! time_end=10
-        ! end_clause=.false.
+        ! Create a directory for results
+        call date_and_time(d, time_start, z)
+        new_time=d//time_start
+        call execute_command_line("mkdir -p results/"//new_time)
+        allocate(co_60 :: co_60_source)
+        co_60_source%activity=1E4
+        time_end=10
+        end_clause=.false.
 
-        ! !$omp parallel private(ph, end_clause, current_photon, statistics)
-        ! !$omp do
-        ! do second=1, time_end
-        !    allocate(statistics)
-        !    statistics%energy=-1.0_8
+        ! do while k<size(sources)
+        !$omp parallel private(ph, end_clause, current_photon, statistics)
+        !$omp do
+        do second=1, time_end
+           allocate(statistics)
+           statistics%energy=-1.0_8
 
-        !    do i=1, co_60_source%activity
-        !       allocate(ph)
-        !       call co_60_source%pdf(ph)
-        !       ph%id=1
-        !       ph%origin=cell_all(1)%cell_array%random_initial_position()
+           do i=1, co_60_source%activity
+              allocate(ph)
+              call co_60_source%pdf(ph)
+              ph%id=1
+              ph%origin=cell_all(1)%cell_array%random_initial_position()
 
-        !       ph%next_photon=>null()
-        !       current_photon=>ph
+              ph%next_photon=>null()
+              current_photon=>ph
 
-        !       do while(associated(current_photon))
-        !          end_clause=surface_tracking(cell_all, current_photon, statistics)
+              do while(associated(current_photon))
+                 end_clause=surface_tracking(cell_all, current_photon, statistics)
 
-        !          if(end_clause .eqv. .false.) then
-        !             cycle
-        !          else if(end_clause .eqv. .true.) then
-        !             if(associated(current_photon)) then
-        !                deallocate(current_photon)
-        !             end if
-        !             exit
-        !          end if
-        !          current_photon=>current_photon%next_photon
-        !       end do
-        !    end do
+                 if(end_clause .eqv. .false.) then
+                    cycle
+                 else if(end_clause .eqv. .true.) then
+                    if(associated(current_photon)) then
+                       deallocate(current_photon)
+                    end if
+                    exit
+                 end if
+                 current_photon=>current_photon%next_photon
+              end do
+           end do
 
-        !    call write_results(statistics, second, new_time)
+           call write_results(statistics, second, new_time)
 
-        ! end do
-        ! !$omp end do
-        ! !$omp end parallel
+        end do
+        !$omp end do
+        !$omp end parallel
 
 
-        ! print *, "SIMULATION END"
-        ! print *, "ACCUMULATED DOSE", cell_all(1)%cell_array%get_dose(), cell_all(2)%cell_array%get_dose()
+        print *, "SIMULATION END"
+        print *, "ACCUMULATED DOSE", cell_all(1)%cell_array%get_dose(), cell_all(2)%cell_array%get_dose()
 
 
 
