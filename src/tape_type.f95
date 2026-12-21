@@ -78,7 +78,6 @@ contains
 
     this%n=int(this%header(6, 4))-4
     i=1
-    ! print *, "allocate", this%n
 
     do
        read(z, '(I36,I10,I10,I10)', iostat=ios) N1, MAT, MF, MT

@@ -116,7 +116,7 @@ program main
         ! end do
 
 
-        ! deallocate(materials_all)
+        deallocate(materials_all)
         deallocate(cell_all)
         deallocate(sources)
 

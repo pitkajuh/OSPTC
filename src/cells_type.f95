@@ -15,10 +15,10 @@ contains
   subroutine destructor(this)
     type(cells), intent(inout) :: this
 
-    print *, "DESTROY"
     if(associated(this%cell_array%cell_material)) then
        deallocate(this%cell_array%cell_material%mu)
        deallocate(this%cell_array%cell_material)
+       deallocate(this%cell_array%cell_material%endf)
     end if
 
     if(associated(this%cell_array%source_radionuclide)) then

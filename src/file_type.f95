@@ -62,7 +62,6 @@ contains
        call section_destructor(this%photo_ionization(i))
     end do
 
-    deallocate(this%ionization_energies)
   end subroutine destructor_mf23
 
   subroutine create_mf23(this, z, ios, n)
