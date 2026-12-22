@@ -3,6 +3,7 @@ module geometry_reader
   use cell_type
   use radionuclide_type
   use cells_type
+  use random
   implicit none
 
 contains
@@ -19,12 +20,14 @@ contains
 
   end function material_created
 
-  subroutine read_geometry(cell_all, sources, materials_all)
+  subroutine read_geometry(cell_all, sources, materials_all, seed_value, time_end)
     class(cells), allocatable, intent(inout) :: cell_all(:)
     class(materials), allocatable, target :: materials_all(:)
+    integer, allocatable, intent(inout) :: seed_value(:)
     integer, allocatable :: sources(:)
     integer, allocatable :: created_materials(:)
-    integer :: ii, activity, io, isotope, n_cells, geometry, material1, n_sources, i, j, n_materials, k, material_i
+    integer, intent(inout) :: time_end
+    integer :: ii, activity, io, isotope, n_cells, geometry, material1, n_sources, i, j, n_materials, k, material_i, seed
     real(kind(1.d0)) :: x0, x1, y0, y1, z0, z1
     class(material), pointer :: material_temp
     class(radionuclide), pointer :: source, temp_source
@@ -34,7 +37,20 @@ contains
     j=1
     k=1
     material_i=0
+    seed=0
+
     open(newunit=ii, file="geometry.txt", status="old", action="read")
+
+    do
+       read(ii, *, iostat=io) time_end, seed
+       exit
+    end do
+
+    if(seed==0) then
+       call create_random_seed(seed_value)
+    else
+       call set_seed(seed_value, seed)
+    end if
 
     do
        read(ii, *, iostat=io) n_cells, n_sources, n_materials

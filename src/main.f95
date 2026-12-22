@@ -30,20 +30,20 @@ program main
   character(len=14) :: new_time
   character(len=32) :: results_directory
   integer :: file_name, source_id
+  integer, allocatable :: seed_value(:)
 
   do j=1, command_argument_count()
      call get_command_argument(j, arg)
 
      select case(arg)
      case("run")
-        call read_geometry(cell_all, sources, materials_all)
+        call read_geometry(cell_all, sources, materials_all, seed_value, time_end)
 
         ! Create a directory for results
         call date_and_time(d, time_start, z)
         new_time=d//time_start
         call execute_command_line("mkdir -p results/"//new_time)
 
-        time_end=10
         end_clause=.false.
         k=1
         ph=>null()
@@ -82,7 +82,6 @@ program main
               end do
 
               call write_results(statistics, second, new_time)
-
            end do
            !$omp end do
            !$omp end parallel
@@ -95,7 +94,7 @@ program main
         deallocate(cell_all)
         deallocate(sources)
         deallocate(materials_all)
-
+        deallocate(seed_value)
         exit
      case("postproc")
         print *, "Starting post processing"

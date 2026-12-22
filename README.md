@@ -6,7 +6,7 @@ This program models photon transport by using Monte Carlo method and ENDF nuclea
 
 ### Particle tracking algorithm
 
-The program uses surface tracking algorithms
+The program uses surface tracking algorithm.
 
 ### Scattering reactions
 
@@ -76,6 +76,32 @@ Run the simulation
 
 Note that at the moment the only way to change the geometry is to edit the source code.
 
+# User settings
+
+User settings file "geometry.txt" is used user adjustable settings. If this file is not found in the working directory, the program will not run. Below is an example of a simple simulation settings
+
+``` bash
+10, 0
+2, 1, 2
+1, -0.05, 0.05, -0.05, 0.05, -0.05, 0.05, 26, 27060, 100
+2 , 1.0, -1.0, 1.0, 0.0, 0.0, 0.0, 7, 0, 0
+
+```
+
+The first row contains simulation end time and seed separated by a comma. In this case the simulation is up to 10 seconds. The value must be given in seconds.
+
+The seed value is set to 0. Value 0 means that a random seed will be selected. If any other value is provided, it will be used the seed value during the simulation. The used seed value is printed in the beginning of the simulation, in order to help reproducing the same results.
+
+The second line contains the number of cells, the number of photon sources and the number of materials given in integers and separated by a comma. In the example, there are two cells, one photon source and two materials.
+
+Third and fourth lines contain geometry information. The third line contains a cell of type 1 (3D box). Next are its dimensions (x0, x1), (y0, y1), (z0, z1), material id (26 Fe), photon source id (27060, Co-60) and finally the activity of the photon source (100 Bq).
+
+The fourth contains a cell of type 2 (truncated cylinder along z axis). The first value the radius, the next two values are the depth and height of the cylinder and the next three values are the coordinates of the center of the cylinder. The last three values are the material id (7, nitrogen), photon source id and the activity. Last two values are 0, because the cell is not a photon source.
+
+# Results
+
+The program creates a directory called "results" in the working directory. Each time the program is ran, it creates a timestamped directory for each simulation.
+
 ## Limits
 ### Materials/elements
 At the moment only the following elements are supported
@@ -102,5 +128,3 @@ At the moment only the following geometries are supported
 - more geometries
 - more materials
 - materials with multiple elements
-- read geometries and other hyperparameters from text files
-- save the results to a file
