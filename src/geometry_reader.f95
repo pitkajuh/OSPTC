@@ -10,7 +10,7 @@ contains
   function material_created(materials_ids, id) result(index)
     integer, allocatable, intent(in) :: materials_ids(:)
     integer, intent(in) :: id
-    integer :: index, i
+    integer :: index
     index=0
 
     if(allocated(materials_ids)) then
@@ -132,6 +132,7 @@ contains
        i=i+1
 
     end do
+
     close(ii)
 
   end subroutine read_geometry

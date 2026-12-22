@@ -19,6 +19,7 @@ module cell_type
      procedure(create_initial_position), deferred :: random_initial_position
      procedure(create_create), deferred :: create
      procedure(calculate_dose), deferred :: get_dose
+     procedure :: cell_destructor
   end type cell
 
   abstract interface
@@ -72,6 +73,7 @@ module cell_type
      procedure, pass :: random_initial_position => cell_initial_position_box
      procedure, pass :: create => create_cell_box_3d
      procedure, pass :: get_dose => get_box_3d_dose
+     final :: cell_box_3d_destructor
   end type cell_box_3d
 
   type, extends(cell) :: cell_cylinder_truncated_z
@@ -84,9 +86,30 @@ module cell_type
      procedure, pass :: random_initial_position => cell_initial_position_cylinder_z
      procedure, pass :: create => create_cell_cylinder_truncated_z
      procedure, pass :: get_dose => get_cylinder_truncated_z_dose
+     final :: cell_cylinder_truncated_z_destructor
   end type cell_cylinder_truncated_z
 
 contains
+
+  subroutine cell_box_3d_destructor(this)
+    type(cell_box_3d), intent(inout) :: this
+    call this%cell_destructor()
+  end subroutine cell_box_3d_destructor
+
+  subroutine cell_cylinder_truncated_z_destructor(this)
+    type(cell_cylinder_truncated_z), intent(inout) :: this
+    call this%cell_destructor()
+  end subroutine cell_cylinder_truncated_z_destructor
+
+  subroutine cell_destructor(this)
+    class(cell), intent(inout) :: this
+
+    ! cell_material is cleared in main
+
+    if(associated(this%source_radionuclide)) then
+       deallocate(this%source_radionuclide)
+    end if
+  end subroutine cell_destructor
 
   function get_cylinder_truncated_z_dose(this) result(dose)
     class(cell_cylinder_truncated_z), intent(inout) :: this

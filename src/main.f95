@@ -92,50 +92,10 @@ program main
         print *, "SIMULATION END"
         print *, "ACCUMULATED DOSE", cell_all(1)%cell_array%get_dose(), cell_all(2)%cell_array%get_dose()
 
-
-
-
-
-
-
-
-        ! do i=1, size(cell_all)
-        !    ! deallocate(cell_all(i))
-        !    select type(cell_array => cell_all(i)%cell_array)
-        !       deallocate(cell_array)
-        !       deallocate(cell_array(i))
-        !       deallocate(cell_all(i))
-        ! !    !    print *,cell_all(i)%name
-        ! !    !    ! cell_all%cell_array(i)!%surface_cylinder%v
-        !    end select
-        ! !    ! print *, cell_all(i)%cell_array%name
-        ! !    ! deallocate(cell_all(i)%cell_array%cell_material%mu)
-        ! !    ! deallocate(cell_all(i)%cell_array%cell_material%endf%coherent_A)
-        ! !    ! deallocate(cell_all(i)%cell_array%cell_material%endf%mf23%photo_ionization)
-        ! !    ! call clear_mf23(cell_all(i)%cell_array%cell_material%endf%mf23)
-        ! !    ! call clear_mf27(cell_all(i)%cell_array%cell_material%endf%mf27)
-        ! !    ! ! print *, cell_all(i)%cell_array%cell_test(new_location)
-        ! end do
-
-
-        deallocate(materials_all)
         deallocate(cell_all)
         deallocate(sources)
+        deallocate(materials_all)
 
-
-        ! print *, "delete source"
-        ! deallocate(co_60_source)
-
-        ! print *, "del cells"
-        ! deallocate(cell_all)
-
-        ! print *, "del steel1"
-        ! call clear_material(steel1)
-        ! deallocate(steel1)
-
-        ! print *, "del nitrogen1"
-        ! call clear_material(nitrogen1)
-        ! deallocate(nitrogen1)
         exit
      case("postproc")
         print *, "Starting post processing"

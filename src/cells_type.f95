@@ -15,15 +15,15 @@ contains
   subroutine destructor(this)
     type(cells), intent(inout) :: this
 
-    if(associated(this%cell_array%cell_material)) then
-       deallocate(this%cell_array%cell_material%mu)
-       deallocate(this%cell_array%cell_material)
-    end if
-       print *, "CLEAN"
+    ! if(associated(this%cell_array%cell_material)) then
+    !    deallocate(this%cell_array%cell_material%mu)
+    !    deallocate(this%cell_array%cell_material)
+    ! end if
+    !    print *, "CLEAN"
 
-    if(associated(this%cell_array%source_radionuclide)) then
-       deallocate(this%cell_array%source_radionuclide)
-    end if
+    ! if(associated(this%cell_array%source_radionuclide)) then
+    !    deallocate(this%cell_array%source_radionuclide)
+    ! end if
 
     deallocate(this%cell_array)
 

@@ -17,8 +17,8 @@ module material_type
      type(tape) :: endf
    contains
      procedure(create_intf), deferred :: create
-     procedure, public :: clear_material
      procedure, public :: get_mu_value
+     procedure :: material_destructor
   end type material
 
   abstract interface
@@ -31,51 +31,95 @@ module material_type
   type, extends(material) :: steel
    contains
      procedure, pass :: create => create_steel
+     final :: destructor_steel
   end type steel
 
   type, extends(material) :: iodine
    contains
      procedure, pass :: create => create_iodine
+     final :: destructor_iodine
   end type iodine
 
   type, extends(material) :: sodium
    contains
      procedure, pass :: create => create_sodium
+     final :: destructor_sodium
   end type sodium
 
   type, extends(material) :: titanium
    contains
      procedure, pass :: create => create_titanium
+     final :: destructor_titanium
   end type titanium
 
   type, extends(material) :: nitrogen
    contains
      procedure, pass :: create => create_nitrogen
+     final :: destructor_nitrogen
   end type nitrogen
 
   type, extends(material) :: hydrogen
    contains
      procedure, pass :: create => create_hydrogen
+     final :: destructor_hydrogen
   end type hydrogen
 
   type, extends(material) :: oxygen
    contains
      procedure, pass :: create => create_oxygen
+     final :: destructor_oxygen
   end type oxygen
 
 contains
+
+  subroutine destructor_steel(this)
+    type(steel), intent(inout) :: this
+    call this%material_destructor()
+  end subroutine destructor_steel
+
+  subroutine destructor_iodine(this)
+    type(iodine), intent(inout) :: this
+    call this%material_destructor()
+  end subroutine destructor_iodine
+
+  subroutine destructor_sodium(this)
+    type(sodium), intent(inout) :: this
+    call this%material_destructor()
+  end subroutine destructor_sodium
+
+  subroutine destructor_titanium(this)
+    type(titanium), intent(inout) :: this
+    call this%material_destructor()
+  end subroutine destructor_titanium
+
+  subroutine destructor_nitrogen(this)
+    type(nitrogen), intent(inout) :: this
+    call this%material_destructor()
+  end subroutine destructor_nitrogen
+
+  subroutine destructor_hydrogen(this)
+    type(hydrogen), intent(inout) :: this
+    call this%material_destructor()
+  end subroutine destructor_hydrogen
+
+  subroutine destructor_oxygen(this)
+    type(oxygen), intent(inout) :: this
+    call this%material_destructor()
+  end subroutine destructor_oxygen
+
+  subroutine material_destructor(this)
+    class(material), intent(inout) :: this
+
+    if(allocated(this%mu)) then
+       deallocate(this%mu)
+    end if
+  end subroutine material_destructor
 
   function get_mu_value(this, energy) result(mu_value)
     class(material), intent(in) :: this
     real(kind(1.d0)) :: energy, mu_value
     mu_value=linear_interpolation(this%mu, energy, this%n, 1, 2)
   end function get_mu_value
-
-  subroutine clear_material(this)
-    class(material), intent(inout) :: this
-    deallocate(this%mu)
-    call destructor_tape(this%endf)
-  end subroutine clear_material
 
   subroutine get_ionization_energies(this)
     class(material), intent(inout) :: this
