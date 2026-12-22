@@ -41,6 +41,7 @@ contains
        exit
     end do
 
+    temp_source=>null()
     source=>null()
     allocate(cell_all(n_cells))
     allocate(sources(n_sources))
@@ -54,7 +55,7 @@ contains
 
        select case(isotope)
        case(27060)
-          if(associated(source)) then
+          if(.not. associated(source)) then
              allocate(co_60 :: source)
              source%activity=activity
           end if

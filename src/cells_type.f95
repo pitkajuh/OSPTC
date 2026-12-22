@@ -19,10 +19,13 @@ contains
        deallocate(this%cell_array%cell_material%mu)
        deallocate(this%cell_array%cell_material)
     end if
+       print *, "CLEAN"
 
     if(associated(this%cell_array%source_radionuclide)) then
        deallocate(this%cell_array%source_radionuclide)
     end if
+
+    deallocate(this%cell_array)
 
   end subroutine destructor
 

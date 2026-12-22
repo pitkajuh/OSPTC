@@ -3,7 +3,9 @@ module coordinate_type
   implicit none
 
   type :: coordinate
-     real(kind(1.d0)) :: x, y, z
+     real(kind(1.d0)) :: x=0
+     real(kind(1.d0)) :: y=0
+     real(kind(1.d0)) :: z=0
   end type coordinate
 
   interface operator(+)

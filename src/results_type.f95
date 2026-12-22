@@ -5,8 +5,8 @@ module results_type
 
   type :: results
      type(coordinate) :: location
-     real(kind(1.d0)) :: energy
-     real(kind(1.d0)) :: mass_of_cell
+     real(kind(1.d0)) :: energy=0
+     real(kind(1.d0)) :: mass_of_cell=0
      type(results), pointer :: next=>null()
   end type results
 
